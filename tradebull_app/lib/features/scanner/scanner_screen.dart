@@ -16,7 +16,7 @@ class ScannerScreen extends ConsumerStatefulWidget {
 class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   bool _isScanning = false;
   final List<ScannerEvent> _events = [];
-  final CoinMarketCapService _cmcService = CoinMarketCapService(apiKey: 'demo');
+  final CoinMarketCapService _cmcService = CoinMarketCapService();
   List<CoinMarketCapQuote> _quotes = [];
   Timer? _quoteTimer;
 

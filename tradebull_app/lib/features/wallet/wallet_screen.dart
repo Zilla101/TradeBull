@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_button.dart';
+import '../../core/services/wallet_chain_detector.dart';
 import '../dashboard/dashboard_screen.dart' show walletAddressProvider;
 
 class WalletScreen extends ConsumerStatefulWidget {
@@ -17,6 +18,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
   final _addressController = TextEditingController();
   String? _connectedAddress;
   bool _isConnecting = false;
+  ChainInfo? _detectedChain;
 
   final List<Map<String, dynamic>> _supportedChains = [
     {'name': 'Ethereum', 'symbol': 'ETH', 'icon': '⟠', 'color': Color(0xFF627EEA)},
@@ -33,6 +35,15 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
   void initState() {
     super.initState();
     _selectedChain = _supportedChains.first['name'] as String;
+  }
+
+  void _onAddressChanged(String value) {
+    if (value.trim().length > 10) {
+      final detected = WalletChainDetector.detect(value.trim());
+      setState(() => _detectedChain = detected);
+    } else {
+      setState(() => _detectedChain = null);
+    }
   }
 
   void _connectWallet() async {

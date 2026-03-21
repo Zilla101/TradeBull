@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/providers/theme_provider.dart';
 import '../dashboard/dashboard_screen.dart';
+import '../markets/markets_screen.dart';
 import '../scanner/scanner_screen.dart';
 import '../wallet/wallet_screen.dart';
 import 'settings_screen.dart';
@@ -14,6 +14,7 @@ class AppShell extends ConsumerWidget {
 
   static final List<Widget> _screens = [
     const DashboardScreen(),
+    const MarketsScreen(),
     const ScannerScreen(),
     const WalletScreen(),
     const SettingsScreen(),
@@ -53,10 +54,11 @@ class AppShell extends ConsumerWidget {
           unselectedLabelStyle: const TextStyle(fontSize: 10),
           onTap: (i) => ref.read(_currentTabProvider.notifier).state = i,
           items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.wallet), label: 'Wallet'),
-            BottomNavigationBarItem(icon: Icon(Icons.radar), label: 'Scanner'),
-            BottomNavigationBarItem(icon: Icon(Icons.account_balance_wallet_outlined), label: 'Connect'),
-            BottomNavigationBarItem(icon: Icon(Icons.settings_outlined), label: 'Settings'),
+            BottomNavigationBarItem(icon: Icon(Icons.home_outlined), activeIcon: Icon(Icons.home), label: 'Home'),
+            BottomNavigationBarItem(icon: Icon(Icons.bar_chart_outlined), activeIcon: Icon(Icons.bar_chart), label: 'Markets'),
+            BottomNavigationBarItem(icon: Icon(Icons.radar_outlined), activeIcon: Icon(Icons.radar), label: 'Scanner'),
+            BottomNavigationBarItem(icon: Icon(Icons.account_balance_wallet_outlined), activeIcon: Icon(Icons.account_balance_wallet), label: 'Wallet'),
+            BottomNavigationBarItem(icon: Icon(Icons.settings_outlined), activeIcon: Icon(Icons.settings), label: 'Settings'),
           ],
         ),
       ),
