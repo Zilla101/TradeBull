@@ -64,8 +64,20 @@ class WalletListNotifier extends StateNotifier<List<Wallet>> {
         return w;
       }).toList();
     } else {
-      // Remove if not found on chain
-      state = state.where((w) => w.id != id).toList();
+      // Don't remove it — just mark it verified with 0 balance if it's an empty new wallet,
+      // or keep it unverified if it was a network error.
+      state = state.map((w) {
+        if (w.id == id) {
+          if (result.error != null) {
+            // Keep unverified, user can retry
+            return w.copyWith(isVerified: false, balance: 0.0);
+          } else {
+            // Address is valid but empty
+            return w.copyWith(isVerified: true, balance: 0.0);
+          }
+        }
+        return w;
+      }).toList();
     }
   }
 

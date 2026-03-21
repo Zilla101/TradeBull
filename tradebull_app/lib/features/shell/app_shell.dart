@@ -7,6 +7,7 @@ import '../markets/markets_screen.dart';
 import '../scanner/scanner_screen.dart';
 import '../wallet/wallet_screen.dart';
 import 'settings_screen.dart';
+import '../../core/widgets/animated_mesh_background.dart';
 
 final currentTabProvider = StateProvider<int>((ref) => 0);
 
@@ -31,9 +32,11 @@ class AppShell extends ConsumerWidget {
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= 800;
 
-        final screens = IndexedStack(
-          index: currentTab,
-          children: tabs.map((t) => t.screen).toList(),
+        final screens = AnimatedMeshBackground(
+          child: IndexedStack(
+            index: currentTab,
+            children: tabs.map((t) => t.screen).toList(),
+          ),
         );
 
         if (isWide) {
@@ -49,6 +52,7 @@ class AppShell extends ConsumerWidget {
 
         // Mobile
         return Scaffold(
+          backgroundColor: isDark ? AppTheme.darkBackground : AppTheme.lightBackground, // Base color behind mesh
           body: screens,
           bottomNavigationBar: Container(
             decoration: BoxDecoration(
@@ -90,9 +94,11 @@ class _SidebarNav extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeProvider);
 
-    return Container(
-      width: 220,
-      decoration: BoxDecoration(
+    return Scaffold(
+      backgroundColor: isDark ? AppTheme.darkBackground : AppTheme.lightBackground,
+      body: Container(
+        width: 220,
+        decoration: BoxDecoration(
         color: isDark ? AppTheme.darkSurface : Colors.white,
         border: Border(
           right: BorderSide(color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder),
@@ -189,6 +195,7 @@ class _SidebarNav extends ConsumerWidget {
             const SizedBox(height: 16),
           ],
         ),
+      ),
       ),
     );
   }

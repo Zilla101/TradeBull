@@ -1,21 +1,23 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class AppCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
-  final double borderRadius;
+  final VoidCallback? onTap;
+  final BoxBorder? border;
   final Color? color;
-  final Border? border;
-  final bool hasShadow;
+  final double borderRadius;
 
   const AppCard({
     super.key,
     required this.child,
     this.padding,
-    this.borderRadius = 16.0,
-    this.color,
+    this.onTap,
     this.border,
-    this.hasShadow = true,
+    this.color,
+    this.borderRadius = 20.0,
   });
 
   @override
@@ -23,24 +25,44 @@ class AppCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Container(
-      padding: padding ?? const EdgeInsets.all(16.0),
+    final card = Container(
       decoration: BoxDecoration(
-        color: color ?? theme.cardColor,
+        color: color ?? (isDark ? AppTheme.darkCard.withOpacity(0.4) : AppTheme.lightCard.withOpacity(0.7)),
         borderRadius: BorderRadius.circular(borderRadius),
         border: border ?? Border.all(
-          color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.05),
-          width: 1,
+          color: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.05),
+          width: 1.0,
         ),
-        boxShadow: hasShadow ? [
+        boxShadow: isDark ? [] : [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+            color: Colors.black.withOpacity(0.03),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
-        ] : null,
+        ],
       ),
-      child: child,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Padding(
+            padding: padding ?? const EdgeInsets.all(20),
+            child: child,
+          ),
+        ),
+      ),
     );
+
+    if (onTap != null) {
+      return Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(borderRadius),
+          onTap: onTap,
+          child: card,
+        ),
+      );
+    }
+    return card;
   }
 }

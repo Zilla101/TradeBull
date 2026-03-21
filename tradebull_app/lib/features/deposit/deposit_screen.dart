@@ -217,7 +217,6 @@ class _CryptoDepositTabState extends State<_CryptoDepositTab> {
 
                 const SizedBox(height: 16),
                 AppCard(
-                  hasShadow: false,
                   padding: const EdgeInsets.all(12),
                   border: Border.all(color: Colors.amber.withOpacity(0.4)),
                   child: Row(

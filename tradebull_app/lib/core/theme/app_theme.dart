@@ -3,16 +3,17 @@ import 'dart:ui';
 import 'app_colors.dart';
 
 class AppTheme {
-  static const Color primary = Color(0xFF3375FF);
-  static const Color primaryLight = Color(0xFF4D8AFF);
-  static const Color success = Color(0xFF00D47E);
-  static const Color error = Color(0xFFFF4757);
-  static const Color warning = Color(0xFFFFC048);
+  static const Color primary = Color(0xFF6B4BFF); // Phantom/Phantom purple
+  static const Color primaryLight = Color(0xFF9E84FF);
+  static const Color success = Color(0xFF00FF87); // Neon green
+  static const Color error = Color(0xFFFF3366); // Neon pink/red
+  static const Color warning = Color(0xFFFFB800);
 
-  static const Color darkBackground = Color(0xFF0A0A0F);
-  static const Color darkSurface = Color(0xFF13131A);
-  static const Color darkCard = Color(0xFF1A1A26);
-  static const Color darkBorder = Color(0xFF252535);
+  // Pure black backgrounds for OLED / premium feel
+  static const Color darkBackground = Color(0xFF000000);
+  static const Color darkSurface = Color(0xFF050505);
+  static const Color darkCard = Color(0xFF0A0A0A);
+  static const Color darkBorder = Color(0xFF1F1F1F);
 
   static const Color lightBackground = Color(0xFFF4F5FA);
   static const Color lightSurface = Color(0xFFFFFFFF);
@@ -21,7 +22,7 @@ class AppTheme {
 
   static ThemeData darkTheme = ThemeData(
     brightness: Brightness.dark,
-    scaffoldBackgroundColor: darkBackground,
+    scaffoldBackgroundColor: Colors.transparent, // Let mesh background shine through
     cardColor: darkCard,
     primaryColor: primary,
     colorScheme: const ColorScheme.dark(

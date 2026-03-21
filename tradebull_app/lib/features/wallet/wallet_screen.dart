@@ -7,6 +7,7 @@ import '../../core/providers/wallet_list_provider.dart';
 import '../../core/services/wallet_chain_detector.dart';
 import '../../core/widgets/liquid_button.dart';
 import '../../core/widgets/app_card.dart';
+import 'wallet_explorer_sheet.dart';
 
 class WalletScreen extends ConsumerStatefulWidget {
   const WalletScreen({super.key});
@@ -313,6 +314,7 @@ class _WalletCard extends StatelessWidget {
     final chainColor = WalletChainDetector.detect(wallet.address).colorHex;
 
     return AppCard(
+      onTap: wallet.isVerified ? () => WalletExplorerSheet.show(context, wallet) : null,
       border: wallet.isPrimary
           ? Border.all(color: AppTheme.primary, width: 1.5)
           : null,
