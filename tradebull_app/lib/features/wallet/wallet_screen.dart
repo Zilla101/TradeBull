@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/widgets/app_card.dart';
-import '../../core/widgets/app_button.dart';
+import '../../core/models/wallet_model.dart';
+import '../../core/providers/wallet_list_provider.dart';
 import '../../core/services/wallet_chain_detector.dart';
-import '../dashboard/dashboard_screen.dart' show walletAddressProvider;
+import '../../core/widgets/liquid_button.dart';
+import '../../core/widgets/app_card.dart';
 
 class WalletScreen extends ConsumerStatefulWidget {
   const WalletScreen({super.key});
@@ -16,215 +17,188 @@ class WalletScreen extends ConsumerStatefulWidget {
 
 class _WalletScreenState extends ConsumerState<WalletScreen> {
   final _addressController = TextEditingController();
-  String? _connectedAddress;
-  bool _isConnecting = false;
+  final _labelController = TextEditingController();
+  bool _isAdding = false;
   ChainInfo? _detectedChain;
 
-  final List<Map<String, dynamic>> _supportedChains = [
-    {'name': 'Ethereum', 'symbol': 'ETH', 'icon': '⟠', 'color': Color(0xFF627EEA)},
-    {'name': 'Polygon', 'symbol': 'MATIC', 'icon': '⬡', 'color': Color(0xFF8247E5)},
-    {'name': 'Binance Smart Chain', 'symbol': 'BNB', 'icon': '◈', 'color': Color(0xFFF0B90B)},
-    {'name': 'Solana', 'symbol': 'SOL', 'icon': '◎', 'color': Color(0xFF9945FF)},
-    {'name': 'Arbitrum', 'symbol': 'ARB', 'icon': '△', 'color': Color(0xFF28A0F0)},
-    {'name': 'Base', 'symbol': 'BASE', 'icon': '⬤', 'color': Color(0xFF0052FF)},
-  ];
-
-  String? _selectedChain;
-
   @override
-  void initState() {
-    super.initState();
-    _selectedChain = _supportedChains.first['name'] as String;
+  void dispose() {
+    _addressController.dispose();
+    _labelController.dispose();
+    super.dispose();
   }
 
-  void _onAddressChanged(String value) {
-    if (value.trim().length > 10) {
-      final detected = WalletChainDetector.detect(value.trim());
-      setState(() => _detectedChain = detected);
+  void _onAddressChanged(String v) {
+    if (v.trim().length > 10) {
+      setState(() => _detectedChain = WalletChainDetector.detect(v.trim()));
     } else {
       setState(() => _detectedChain = null);
     }
   }
 
-  void _connectWallet() async {
-    if (_addressController.text.trim().isEmpty) return;
-    setState(() => _isConnecting = true);
-    await Future.delayed(const Duration(seconds: 1)); // Simulate connection
+  Future<void> _addWallet() async {
     final address = _addressController.text.trim();
-    setState(() {
-      _connectedAddress = address;
-      _isConnecting = false;
-    });
-    // Share address globally so Dashboard and AI scanner see it
-    ref.read(walletAddressProvider.notifier).state = address;
-  }
+    if (address.isEmpty) return;
+    setState(() => _isAdding = true);
 
-  void _disconnectWallet() {
-    setState(() {
-      _connectedAddress = null;
+    final result = await ref.read(walletListProvider.notifier).addWallet(
+      address: address,
+      label: _labelController.text.trim().isEmpty ? null : _labelController.text.trim(),
+    );
+
+    setState(() => _isAdding = false);
+
+    if (!mounted) return;
+    if (result == AddWalletResult.added) {
       _addressController.clear();
-    });
-    ref.read(walletAddressProvider.notifier).state = null;
+      _labelController.clear();
+      setState(() => _detectedChain = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Wallet added! Verifying on-chain...'),
+          backgroundColor: AppTheme.success,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+    } else if (result == AddWalletResult.duplicate) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('This wallet is already connected'),
+          backgroundColor: AppTheme.warning,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Invalid wallet address — check the format'),
+          backgroundColor: AppTheme.error,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final wallets = ref.watch(walletListProvider);
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: theme.scaffoldBackgroundColor,
-        elevation: 0,
-        title: const Text('Wallet', style: TextStyle(fontWeight: FontWeight.bold)),
-        centerTitle: false,
+        title: const Text('Wallets'),
+        actions: [
+          if (wallets.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primary.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    '${wallets.length} connected',
+                    style: const TextStyle(
+                      color: AppTheme.primary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (_connectedAddress != null) ...[
-                _ConnectedWalletCard(address: _connectedAddress!, onDisconnect: _disconnectWallet),
-                const SizedBox(height: 24),
-                const Text(
-                  'PERMISSIONS',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey, letterSpacing: 1.5),
-                ),
-                const SizedBox(height: 12),
-                _PermissionItem(
-                  icon: Icons.visibility_outlined,
-                  title: 'Read Portfolio',
-                  description: 'View balances and positions',
-                  enabled: true,
-                  locked: false,
-                ),
-                const SizedBox(height: 8),
-                _PermissionItem(
-                  icon: Icons.swap_horiz,
-                  title: 'Execute Trades',
-                  description: 'Buy / Sell on Polymarket',
-                  enabled: true,
-                  locked: false,
-                ),
-                const SizedBox(height: 8),
-                _PermissionItem(
-                  icon: Icons.lock_outlined,
-                  title: 'Withdrawals',
-                  description: 'Requires manual approval — AI cannot withdraw',
-                  enabled: false,
-                  locked: true,
-                ),
-                const SizedBox(height: 32),
-                AppCard(
-                  padding: const EdgeInsets.all(16),
-                  border: Border.all(color: Colors.amber.withOpacity(0.3)),
-                  child: Row(
-                    children: const [
-                      Icon(Icons.shield_outlined, color: Colors.amber, size: 20),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'The AI bot will NEVER have withdrawal permissions. Only you can initiate withdrawals.',
-                          style: TextStyle(fontSize: 13),
-                        ),
-                      ),
-                    ],
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Add wallet card
+            _AddWalletCard(
+              addressController: _addressController,
+              labelController: _labelController,
+              detectedChain: _detectedChain,
+              isAdding: _isAdding,
+              onAddressChanged: _onAddressChanged,
+              onAdd: _addWallet,
+            ),
+
+            if (wallets.isNotEmpty) ...[
+              const SizedBox(height: 32),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'CONNECTED WALLETS',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey, letterSpacing: 1.5),
                   ),
+                  Text('${wallets.length} wallet${wallets.length > 1 ? 's' : ''}',
+                    style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ...wallets.map((w) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _WalletCard(
+                  wallet: w,
+                  onSetPrimary: () => ref.read(walletListProvider.notifier).setPrimary(w.id),
+                  onRemove: () => _confirmRemove(w),
                 ),
-              ] else ...[
-                AppCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Connect Wallet', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Connect your wallet to share it with the TradeBull AI for read-only trading access.',
-                        style: TextStyle(color: Colors.grey, fontSize: 14),
-                      ),
-                      const SizedBox(height: 20),
-                      TextField(
-                        controller: _addressController,
-                        decoration: InputDecoration(
-                          hintText: '0x... or Solana address',
-                          prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
-                          filled: true,
-                          fillColor: theme.brightness == Brightness.dark
-                              ? Colors.white.withOpacity(0.05)
-                              : Colors.black.withOpacity(0.03),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      AppButton(
-                        text: _isConnecting ? 'Connecting...' : 'Connect Wallet',
-                        icon: Icons.link,
-                        isFullWidth: true,
-                        onPressed: _connectWallet,
-                      ),
-                    ],
-                  ),
+              )).toList(),
+
+              const SizedBox(height: 24),
+              // AI permissions info
+              AppCard(
+                border: Border.all(color: Colors.amber.withOpacity(0.35)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: const [
+                    Row(children: [
+                      Icon(Icons.smart_toy_outlined, size: 18, color: Colors.amber),
+                      SizedBox(width: 8),
+                      Text('AI Bot Permissions', style: TextStyle(fontWeight: FontWeight.bold)),
+                    ]),
+                    SizedBox(height: 10),
+                    _PermRow(icon: Icons.check_circle_outline, color: AppTheme.success, text: 'Read wallet balance & positions'),
+                    SizedBox(height: 6),
+                    _PermRow(icon: Icons.check_circle_outline, color: AppTheme.success, text: 'Execute BUY YES / BUY NO trades 24/7'),
+                    SizedBox(height: 6),
+                    _PermRow(icon: Icons.cancel_outlined, color: AppTheme.error, text: 'Withdrawals — BLOCKED. Human approval only'),
+                  ],
                 ),
-                const SizedBox(height: 24),
-                const Text(
-                  'SUPPORTED BLOCKCHAINS',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey, letterSpacing: 1.5),
-                ),
-                const SizedBox(height: 12),
-                ..._supportedChains.map((chain) => _ChainItem(chain: chain, isSelected: _selectedChain == chain['name'])).toList(),
-              ],
+              ),
+            ] else ...[
+              const SizedBox(height: 40),
+              _EmptyWalletsState(),
             ],
-          ),
+          ],
         ),
       ),
     );
   }
-}
 
-class _ConnectedWalletCard extends StatelessWidget {
-  final String address;
-  final VoidCallback onDisconnect;
-
-  const _ConnectedWalletCard({required this.address, required this.onDisconnect});
-
-  @override
-  Widget build(BuildContext context) {
-    final short = '${address.substring(0, 6)}...${address.substring(address.length - 4)}';
-    return AppCard(
-      border: Border.all(color: AppTheme.success.withOpacity(0.3)),
-      child: Row(
-        children: [
-          CircleAvatar(
-            backgroundColor: AppTheme.success.withOpacity(0.1),
-            child: const Icon(Icons.check, color: AppTheme.success, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Wallet Connected', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.success)),
-                const SizedBox(height: 2),
-                GestureDetector(
-                  onTap: () => Clipboard.setData(ClipboardData(text: address)),
-                  child: Row(
-                    children: [
-                      Text(short, style: const TextStyle(fontSize: 13, color: Colors.grey)),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.copy, size: 12, color: Colors.grey),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+  void _confirmRemove(Wallet w) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Remove Wallet?'),
+        content: Text('Remove "${w.label}" (${w.shortAddress})?'),
+        actions: [
+          TextButton(onPressed: Navigator.of(ctx).pop, child: const Text('Cancel')),
           TextButton(
-            onPressed: onDisconnect,
-            child: const Text('Disconnect', style: TextStyle(color: Colors.red, fontSize: 13)),
+            onPressed: () {
+              ref.read(walletListProvider.notifier).removeWallet(w.id);
+              Navigator.of(ctx).pop();
+            },
+            child: const Text('Remove', style: TextStyle(color: AppTheme.error)),
           ),
         ],
       ),
@@ -232,103 +206,304 @@ class _ConnectedWalletCard extends StatelessWidget {
   }
 }
 
-class _PermissionItem extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String description;
-  final bool enabled;
-  final bool locked;
+class _AddWalletCard extends StatelessWidget {
+  final TextEditingController addressController;
+  final TextEditingController labelController;
+  final ChainInfo? detectedChain;
+  final bool isAdding;
+  final ValueChanged<String> onAddressChanged;
+  final VoidCallback onAdd;
 
-  const _PermissionItem({
-    required this.icon,
-    required this.title,
-    required this.description,
-    required this.enabled,
-    required this.locked,
+  const _AddWalletCard({
+    required this.addressController,
+    required this.labelController,
+    required this.detectedChain,
+    required this.isAdding,
+    required this.onAddressChanged,
+    required this.onAdd,
   });
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: locked ? Colors.grey : AppTheme.primary),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                Text(description, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-              ],
+          Row(children: [
+            const Icon(Icons.add_circle_outline, color: AppTheme.primary, size: 20),
+            const SizedBox(width: 8),
+            const Text('Add Wallet', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+          ]),
+          const SizedBox(height: 4),
+          const Text(
+            'Paste any wallet address. We auto-detect the blockchain and verify it on-chain.',
+            style: TextStyle(color: Colors.grey, fontSize: 13, height: 1.4),
+          ),
+          const SizedBox(height: 20),
+
+          // Address field
+          TextField(
+            controller: addressController,
+            onChanged: onAddressChanged,
+            decoration: InputDecoration(
+              hintText: '0x... • SOL... • bc1... • addr1...',
+              prefixIcon: detectedChain != null
+                  ? Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: _ChainLogoWidget(chain: detectedChain!),
+                    )
+                  : const Icon(Icons.account_balance_wallet_outlined, size: 20),
+              suffixIcon: detectedChain != null
+                  ? Container(
+                      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Color(detectedChain!.colorHex).withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        detectedChain!.name.split('/').first.trim(),
+                        style: TextStyle(
+                          color: Color(detectedChain!.colorHex),
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    )
+                  : null,
             ),
           ),
-          if (locked)
-            const Icon(Icons.lock, size: 16, color: Colors.grey)
-          else
-            Container(
-              width: 50,
-              height: 28,
-              decoration: BoxDecoration(
-                color: enabled ? AppTheme.primary : Colors.grey.withOpacity(0.3),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Align(
-                alignment: enabled ? Alignment.centerRight : Alignment.centerLeft,
-                child: Container(
-                  width: 24, height: 24,
-                  margin: const EdgeInsets.all(2),
-                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                ),
-              ),
+          const SizedBox(height: 12),
+
+          // Optional label
+          TextField(
+            controller: labelController,
+            decoration: const InputDecoration(
+              hintText: 'Label (optional — e.g. "Main Trading Wallet")',
+              prefixIcon: Icon(Icons.label_outline, size: 20),
             ),
+          ),
+          const SizedBox(height: 16),
+
+          LiquidButton(
+            text: isAdding ? 'Verifying on-chain...' : 'Add & Verify Wallet',
+            icon: isAdding ? null : Icons.verified_outlined,
+            isFullWidth: true,
+            onPressed: isAdding ? null : onAdd,
+          ),
         ],
       ),
     );
   }
 }
 
-class _ChainItem extends StatelessWidget {
-  final Map<String, dynamic> chain;
-  final bool isSelected;
+class _WalletCard extends StatelessWidget {
+  final Wallet wallet;
+  final VoidCallback onSetPrimary;
+  final VoidCallback onRemove;
 
-  const _ChainItem({required this.chain, required this.isSelected});
+  const _WalletCard({
+    required this.wallet,
+    required this.onSetPrimary,
+    required this.onRemove,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
-      child: AppCard(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        border: isSelected ? Border.all(color: AppTheme.primary, width: 1.5) : null,
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: (chain['color'] as Color).withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Center(
-                child: Text(chain['icon'] as String, style: TextStyle(color: chain['color'] as Color, fontSize: 18)),
-              ),
+    final chainColor = WalletChainDetector.detect(wallet.address).colorHex;
+
+    return AppCard(
+      border: wallet.isPrimary
+          ? Border.all(color: AppTheme.primary, width: 1.5)
+          : null,
+      child: Row(
+        children: [
+          // Chain logo
+          _ChainLogoWidget(
+            chain: ChainInfo(
+              name: wallet.chainName,
+              symbol: wallet.chainSymbol,
+              icon: '',
+              colorHex: chainColor,
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(chain['name'] as String, style: const TextStyle(fontWeight: FontWeight.w600)),
-                  Text(chain['symbol'] as String, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                ],
-              ),
+          ),
+          const SizedBox(width: 12),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Expanded(
+                    child: Text(
+                      wallet.label,
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (wallet.isPrimary) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppTheme.primary.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Text('PRIMARY', style: TextStyle(color: AppTheme.primary, fontSize: 9, fontWeight: FontWeight.w800)),
+                    ),
+                  ],
+                ]),
+                const SizedBox(height: 3),
+                GestureDetector(
+                  onTap: () => Clipboard.setData(ClipboardData(text: wallet.address)),
+                  child: Row(children: [
+                    Text(wallet.shortAddress, style: const TextStyle(color: Colors.grey, fontSize: 12, fontFamily: 'monospace')),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.copy, size: 11, color: Colors.grey),
+                  ]),
+                ),
+                const SizedBox(height: 4),
+                Row(children: [
+                  // Chain badge
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: Color(chainColor).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      wallet.chainName.split('/').first.trim(),
+                      style: TextStyle(color: Color(chainColor), fontSize: 10, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  // Verification badge
+                  if (wallet.isVerified)
+                    Row(children: const [
+                      Icon(Icons.verified, color: AppTheme.success, size: 14),
+                      SizedBox(width: 3),
+                      Text('Verified', style: TextStyle(color: AppTheme.success, fontSize: 11, fontWeight: FontWeight.bold)),
+                    ])
+                  else
+                    Row(children: const [
+                      SizedBox(
+                        width: 10, height: 10,
+                        child: CircularProgressIndicator(strokeWidth: 1.5, color: Colors.grey),
+                      ),
+                      SizedBox(width: 4),
+                      Text('Verifying...', style: TextStyle(color: Colors.grey, fontSize: 11)),
+                    ]),
+                  if (wallet.balance != null) ...[
+                    const SizedBox(width: 8),
+                    Text(
+                      '${wallet.balance!.toStringAsFixed(4)} ${wallet.chainSymbol}',
+                      style: const TextStyle(color: Colors.grey, fontSize: 11),
+                    ),
+                  ],
+                ]),
+              ],
             ),
-            if (isSelected) const Icon(Icons.check_circle, color: AppTheme.primary, size: 20),
-          ],
-        ),
+          ),
+
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert, size: 20, color: Colors.grey),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            onSelected: (val) {
+              if (val == 'primary') onSetPrimary();
+              if (val == 'remove') onRemove();
+            },
+            itemBuilder: (_) => [
+              if (!wallet.isPrimary)
+                const PopupMenuItem(value: 'primary', child: Row(children: [
+                  Icon(Icons.star_outline, size: 18),
+                  SizedBox(width: 8),
+                  Text('Set as Primary'),
+                ])),
+              const PopupMenuItem(value: 'remove', child: Row(children: [
+                Icon(Icons.delete_outline, size: 18, color: Colors.red),
+                SizedBox(width: 8),
+                Text('Remove', style: TextStyle(color: Colors.red)),
+              ])),
+            ],
+          ),
+        ],
       ),
+    );
+  }
+}
+
+class _ChainLogoWidget extends StatelessWidget {
+  final ChainInfo chain;
+  const _ChainLogoWidget({required this.chain});
+
+  @override
+  Widget build(BuildContext context) {
+    final cmcIds = {
+      'BTC': '1', 'ETH': '1027', 'SOL': '5426', 'MATIC': '3890',
+      'POL': '3890', 'BNB': '1839', 'AVAX': '5805', 'DOT': '6636',
+      'ADA': '2010', 'ATOM': '3794', 'ARB': '11841',
+    };
+    final id = cmcIds[chain.symbol.toUpperCase()];
+    final url = id != null
+        ? 'https://s2.coinmarketcap.com/static/img/coins/64x64/$id.png'
+        : null;
+
+    return Container(
+      width: 36, height: 36,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Color(chain.colorHex).withOpacity(0.1),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: url != null
+            ? Image.network(
+                url,
+                width: 36, height: 36,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Center(
+                  child: Text(chain.icon, style: TextStyle(color: Color(chain.colorHex), fontSize: 18)),
+                ),
+              )
+            : Center(
+                child: Text(chain.symbol[0], style: TextStyle(color: Color(chain.colorHex), fontWeight: FontWeight.bold)),
+              ),
+      ),
+    );
+  }
+}
+
+class _PermRow extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String text;
+  const _PermRow({required this.icon, required this.color, required this.text});
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+    Icon(icon, size: 16, color: color),
+    const SizedBox(width: 8),
+    Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
+  ]);
+}
+
+class _EmptyWalletsState extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Icon(Icons.account_balance_wallet_outlined,
+            size: 64, color: Colors.grey.withOpacity(0.3)),
+        const SizedBox(height: 16),
+        const Text('No wallets connected yet',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 6),
+        const Text(
+          'Add a wallet above to start trading.\nSupports BTC, ETH, SOL, MATIC, BNB, AVAX, and more.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.grey, height: 1.5),
+        ),
+      ],
     );
   }
 }
