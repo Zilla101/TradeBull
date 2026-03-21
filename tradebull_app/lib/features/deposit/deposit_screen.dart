@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_button.dart';
+import '../../core/widgets/liquid_button.dart';
 import '../../core/widgets/market_chart.dart';
 import '../../core/services/coinmarketcap_service.dart';
 
@@ -253,15 +254,6 @@ class _CryptoDepositTabState extends State<_CryptoDepositTab> {
 class _FiatDepositTab extends StatelessWidget {
   const _FiatDepositTab();
 
-  static const List<Map<String, dynamic>> _methods = [
-    {'label': 'Bank Transfer (Wire / SEPA)', 'icon': Icons.account_balance, 'time': '1–3 days', 'fee': 'Free'},
-    {'label': 'Credit / Debit Card', 'icon': Icons.credit_card, 'time': 'Instant', 'fee': '1.5%'},
-    {'label': 'Apple Pay / Google Pay', 'icon': Icons.contactless, 'time': 'Instant', 'fee': '1.5%'},
-    {'label': 'PayPal', 'icon': Icons.paypal, 'time': 'Instant', 'fee': '2.0%'},
-    {'label': 'Mobile Money (M-Pesa, MTN, etc.)', 'icon': Icons.phone_android, 'time': 'Instant', 'fee': '1.5%'},
-    {'label': 'Cash (In-person Ramp)', 'icon': Icons.payments_outlined, 'time': '24h', 'fee': '2.5%'},
-  ];
-
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -270,57 +262,104 @@ class _FiatDepositTab extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'PAYMENT METHODS',
+            'INSTANT DEPOSIT',
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey, letterSpacing: 1.5),
           ),
-          const SizedBox(height: 12),
-          ..._methods.map((m) => Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: AppCard(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: AppTheme.primary.withOpacity(0.1),
-                    child: Icon(m['icon'] as IconData, color: AppTheme.primary, size: 20),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(m['label'] as String, style: const TextStyle(fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Fee: ${m['fee']}  ·  ${m['time']}',
-                          style: const TextStyle(color: Colors.grey, fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right, color: Colors.grey, size: 20),
-                ],
-              ),
-            ),
-          )).toList(),
-
           const SizedBox(height: 16),
+          
+          LiquidButton(
+            text: 'Pay with Apple Pay',
+            icon: Icons.apple,
+            height: 64,
+            isFullWidth: true,
+            color: Colors.white,
+            onPressed: () {},
+          ),
+          const SizedBox(height: 12),
+          
+          LiquidButton(
+            text: 'Pay with Google Pay',
+            icon: Icons.payment,
+            height: 64,
+            isFullWidth: true,
+            color: AppTheme.lightBackground,
+            onPressed: () {},
+          ),
+          const SizedBox(height: 12),
+          
+          LiquidButton(
+            text: 'Credit / Debit Card (Visa, MC, Verve)',
+            icon: Icons.credit_card,
+            height: 64,
+            isSecondary: true,
+            isFullWidth: true,
+            onPressed: () {},
+          ),
+          
+          const SizedBox(height: 32),
+          const Text(
+            'OTHER METHODS',
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey, letterSpacing: 1.5),
+          ),
+          const SizedBox(height: 16),
+          
+          _AltMethodBox(icon: Icons.account_balance, title: 'Bank Transfer', subtitle: 'Wire / SEPA (1-3 days)'),
+          const SizedBox(height: 12),
+          _AltMethodBox(icon: Icons.paypal, title: 'PayPal', subtitle: 'Instant Transfer'),
+          const SizedBox(height: 12),
+          _AltMethodBox(icon: Icons.phone_android, title: 'Mobile Money', subtitle: 'M-Pesa, MTN, etc.'),
+
+          const SizedBox(height: 32),
           AppCard(
-            border: Border.all(color: Colors.green.withOpacity(0.3)),
+            border: Border.all(color: AppTheme.success.withOpacity(0.3)),
             child: Row(
-              children: const [
-                Icon(Icons.verified_user_outlined, color: Colors.green, size: 20),
-                SizedBox(width: 12),
-                Expanded(
+              children: [
+                Icon(Icons.verified_user_outlined, color: AppTheme.success, size: 24),
+                const SizedBox(width: 16),
+                const Expanded(
                   child: Text(
                     'All deposits are secured with 256-bit AES encryption and go directly to your non-custodial wallet.',
-                    style: TextStyle(fontSize: 12),
+                    style: TextStyle(fontSize: 13, height: 1.4),
                   ),
                 ),
               ],
             ),
           ),
+          const SizedBox(height: 40),
+        ],
+      ),
+    );
+  }
+}
+
+class _AltMethodBox extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  const _AltMethodBox({required this.icon, required this.title, required this.subtitle});
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: AppTheme.primary.withOpacity(0.1),
+            child: Icon(icon, color: AppTheme.primary, size: 20),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                Text(subtitle, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right, color: Colors.grey),
         ],
       ),
     );

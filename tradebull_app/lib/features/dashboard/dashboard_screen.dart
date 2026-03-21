@@ -5,6 +5,8 @@ import '../../core/providers/theme_provider.dart';
 import '../../core/providers/wallet_list_provider.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/liquid_button.dart';
+import '../../core/widgets/portfolio_chart.dart';
+import '../../features/ai/ai_allocation_sheet.dart';
 import '../shell/app_shell.dart';
 import '../deposit/deposit_screen.dart';
 
@@ -34,7 +36,42 @@ class DashboardScreen extends ConsumerWidget {
                       ? _PortfolioCard(wallet: wallet!)
                       : _EmptyWalletState(),
 
+                  const SizedBox(height: 24),
+                  if (hasWallet) const PortfolioChart(),
+
                   const SizedBox(height: 32),
+                  if (hasWallet) ...[
+                    // AI Autotrade Section
+                    AppCard(
+                      color: AppTheme.primary.withOpacity(0.05),
+                      border: Border.all(color: AppTheme.primary.withOpacity(0.3)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.auto_awesome, color: AppTheme.primary, size: 24),
+                              const SizedBox(width: 12),
+                              const Text('AI Auto-Trade', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Allocate funds and let the autonomous AI scan, enter, and exit Polymarket opportunities automatically.',
+                            style: TextStyle(color: Colors.grey, fontSize: 13, height: 1.4),
+                          ),
+                          const SizedBox(height: 20),
+                          LiquidButton(
+                            text: 'Allocate AI Funds',
+                            icon: Icons.rocket_launch,
+                            onPressed: () => AIAllocationSheet.show(context, wallet!),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                  ],
+
                   if (hasWallet) ...[
                     _SectionHeader(
                       title: 'Active Trades',
