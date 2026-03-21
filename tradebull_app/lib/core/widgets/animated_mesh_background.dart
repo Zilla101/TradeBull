@@ -78,7 +78,7 @@ class _AnimatedMeshBackgroundState extends State<AnimatedMeshBackground>
                     height: 400,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: AppTheme.success.withOpacity(0.08),
+                      color: const Color(0xFF39FF14).withOpacity(0.08), // Neon Green
                     ),
                   ),
                 ),

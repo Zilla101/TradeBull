@@ -60,21 +60,32 @@ class AppShell extends ConsumerWidget {
                 color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder,
               )),
             ),
-            child: BottomNavigationBar(
-              currentIndex: currentTab,
-              elevation: 0,
-              backgroundColor: isDark ? AppTheme.darkSurface : Colors.white,
-              type: BottomNavigationBarType.fixed,
-              selectedItemColor: AppTheme.primary,
-              unselectedItemColor: Colors.grey,
-              selectedLabelStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-              unselectedLabelStyle: const TextStyle(fontSize: 10),
-              onTap: (i) => ref.read(currentTabProvider.notifier).state = i,
-              items: tabs.map((t) => BottomNavigationBarItem(
-                icon: Icon(t.icon),
-                activeIcon: Icon(t.activeIcon),
-                label: t.label,
-              )).toList(),
+            child: NavigationBarTheme(
+              data: NavigationBarThemeData(
+                backgroundColor: isDark ? AppTheme.darkSurface : Colors.white, // Use dynamic background
+                indicatorColor: AppTheme.primary.withOpacity(0.15),
+                labelTextStyle: MaterialStateProperty.resolveWith((states) {
+                  if (states.contains(MaterialState.selected)) {
+                    return const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppTheme.primary, letterSpacing: 1);
+                  }
+                  return const TextStyle(fontSize: 11, fontWeight: FontWeight.normal, color: Colors.grey, letterSpacing: 1);
+                }),
+                iconTheme: MaterialStateProperty.resolveWith((states) {
+                  if (states.contains(MaterialState.selected)) {
+                    return const IconThemeData(color: AppTheme.primary);
+                  }
+                  return const IconThemeData(color: Colors.grey);
+                }),
+              ),
+              child: NavigationBar(
+                selectedIndex: currentTab,
+                onDestinationSelected: (idx) => ref.read(currentTabProvider.notifier).state = idx,
+                destinations: tabs.map((t) => NavigationDestination(
+                  icon: Icon(t.icon),
+                  selectedIcon: Icon(t.activeIcon),
+                  label: t.label.toUpperCase(),
+                )).toList(),
+              ),
             ),
           ),
         );

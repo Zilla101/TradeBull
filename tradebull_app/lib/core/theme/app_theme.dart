@@ -3,15 +3,15 @@ import 'dart:ui';
 import 'app_colors.dart';
 
 class AppTheme {
-  static const Color primary = Color(0xFF6B4BFF); // Phantom/Phantom purple
-  static const Color primaryLight = Color(0xFF9E84FF);
-  static const Color success = Color(0xFF00FF87); // Neon green
+  static const Color primary = Color(0xFF00FFFF); // Neon Cyan
+  static const Color primaryLight = Color(0xFF9E84FF); // Keeping original as instruction didn't specify change
+  static const Color success = Color(0xFF39FF14); // Neon Green for 'Live Neural Link'
   static const Color error = Color(0xFFFF3366); // Neon pink/red
   static const Color warning = Color(0xFFFFB800);
 
   // Pure black backgrounds for OLED / premium feel
-  static const Color darkBackground = Color(0xFF000000);
-  static const Color darkSurface = Color(0xFF050505);
+  static const Color darkBackground = Color(0xFF12131A); // Deep Dark Navy background
+  static const Color darkSurface = Color(0xFF1A1B23); // Slightly lighter navy for cards
   static const Color darkCard = Color(0xFF0A0A0A);
   static const Color darkBorder = Color(0xFF1F1F1F);
 
