@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_button.dart';
+import '../dashboard/dashboard_screen.dart' show walletAddressProvider;
 
 class WalletScreen extends ConsumerStatefulWidget {
   const WalletScreen({super.key});
@@ -35,13 +36,16 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
   }
 
   void _connectWallet() async {
-    if (_addressController.text.isEmpty) return;
+    if (_addressController.text.trim().isEmpty) return;
     setState(() => _isConnecting = true);
     await Future.delayed(const Duration(seconds: 1)); // Simulate connection
+    final address = _addressController.text.trim();
     setState(() {
-      _connectedAddress = _addressController.text;
+      _connectedAddress = address;
       _isConnecting = false;
     });
+    // Share address globally so Dashboard and AI scanner see it
+    ref.read(walletAddressProvider.notifier).state = address;
   }
 
   void _disconnectWallet() {
@@ -49,6 +53,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
       _connectedAddress = null;
       _addressController.clear();
     });
+    ref.read(walletAddressProvider.notifier).state = null;
   }
 
   @override

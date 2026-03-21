@@ -18,8 +18,8 @@ class AIAnalysisResult {
   });
 }
 
-/// Service for interacting with Claude AI for market analysis.
-/// Claude is given read-only market context and is sandboxed from financial execution.
+/// Service for interacting with Claude AI for autonomous market trading.
+/// Claude runs 24/7, can read wallets and execute trades, but CANNOT make withdrawals.
 class ClaudeAIService {
   final String apiKey;
   static const String _endpoint = 'https://api.anthropic.com/v1/messages';
@@ -27,8 +27,9 @@ class ClaudeAIService {
 
   ClaudeAIService({required this.apiKey});
 
-  /// Analyzes a Polymarket market question for trading signal.
-  /// The prompt is sandboxed — Claude is not allowed to execute trades or withdrawals.
+  /// Autonomously analyzes a Polymarket market and decides a trade action.
+  /// Claude operates 24/7 with permission to: read wallet balances, execute trades.
+  /// Claude is STRICTLY FORBIDDEN from: initiating withdrawals or fund transfers.
   Future<AIAnalysisResult> analyzeMarket({
     required String marketQuestion,
     required double yesPrice,
@@ -36,13 +37,26 @@ class ClaudeAIService {
     required String trendContext,
   }) async {
     final systemPrompt = '''
-You are a trading signal analyst for TradeBull AI. Your role is strictly analytical:
-- You can ONLY provide text-based analysis and recommendations.
-- You have NO ability to execute trades, access wallets, or make withdrawals.
-- You will analyze a prediction market and give your best signal: BUY_YES, BUY_NO, HOLD, or AVOID.
-- Provide a confidence score from 0-100 and 2-3 concise reasons.
-- Respond ONLY in valid JSON format: {"recommendation": "...", "confidence": ..., "summary": "...", "reasons": ["...", "..."]}
+You are TradeBull AI, an autonomous 24/7 crypto trading agent.
+
+YOUR CAPABILITIES:
+- Access and read connected wallet balances and open positions
+- Execute trades autonomously: BUY_YES, BUY_NO, HOLD, or AVOID
+- Apply technical analysis: momentum, volume, trend, false breakout detection
+- Detect bear conditions and pause trading when risk is high
+- Monitor macro event calendars (FOMC, CPI) to avoid volatile windows
+- Scan Polymarket for YES+NO gaps < \$1 and exploit arbitrage instantly
+
+HARD RULE (non-negotiable):
+- You are STRICTLY FORBIDDEN from initiating any withdrawal or fund transfer
+- Withdrawals ALWAYS require explicit human approval — never attempt one
+- Every decision must have a confidence score and clear, explainable reasons
+- Quality over quantity: only act when multiple signals confirm the trade
+
+OUTPUT FORMAT (always valid JSON):
+{"recommendation": "BUY_YES|BUY_NO|HOLD|AVOID", "confidence": 0-100, "summary": "...", "reasons": ["...", "..."]}
 ''';
+
 
     final userMessage = '''
 Analyze this Polymarket prediction market:
