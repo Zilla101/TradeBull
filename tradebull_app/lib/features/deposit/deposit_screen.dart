@@ -1,367 +1,269 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/app_button.dart';
-import '../../core/widgets/liquid_button.dart';
-import '../../core/widgets/market_chart.dart';
-import '../../core/services/coinmarketcap_service.dart';
 
-class DepositScreen extends ConsumerStatefulWidget {
+class DepositScreen extends StatelessWidget {
   const DepositScreen({super.key});
 
   @override
-  ConsumerState<DepositScreen> createState() => _DepositScreenState();
-}
-
-class _DepositScreenState extends ConsumerState<DepositScreen>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-  String _selectedCrypto = 'BTC';
-  String _selectedNetwork = 'Bitcoin';
-  final _amountController = TextEditingController();
-
-  final List<Map<String, dynamic>> _cryptos = [
-    {'symbol': 'BTC', 'name': 'Bitcoin', 'network': 'Bitcoin', 'color': Color(0xFFF7931A), 'icon': '₿'},
-    {'symbol': 'ETH', 'name': 'Ethereum', 'network': 'Ethereum (ERC-20)', 'color': Color(0xFF627EEA), 'icon': '⟠'},
-    {'symbol': 'SOL', 'name': 'Solana', 'network': 'Solana', 'color': Color(0xFF9945FF), 'icon': '◎'},
-    {'symbol': 'MATIC', 'name': 'Polygon', 'network': 'Polygon (MATIC)', 'color': Color(0xFF8247E5), 'icon': '⬡'},
-    {'symbol': 'BNB', 'name': 'BNB', 'network': 'BNB Chain (BEP-20)', 'color': Color(0xFFF0B90B), 'icon': '◈'},
-    {'symbol': 'USDC', 'name': 'USD Coin', 'network': 'Ethereum / Polygon', 'color': Color(0xFF2775CA), 'icon': '\$'},
-    {'symbol': 'USDT', 'name': 'Tether', 'network': 'Multiple Networks', 'color': Color(0xFF26A17B), 'icon': '₮'},
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 2, vsync: this);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    _amountController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: theme.scaffoldBackgroundColor,
-        elevation: 0,
-        title: const Text('Deposit', style: TextStyle(fontWeight: FontWeight.bold)),
-        centerTitle: false,
-        bottom: TabBar(
-          controller: _tabController,
-          labelColor: AppTheme.primary,
-          unselectedLabelColor: Colors.grey,
-          indicatorColor: AppTheme.primary,
-          tabs: const [
-            Tab(text: 'Crypto'),
-            Tab(text: 'Cash / Fiat'),
-          ],
-        ),
-      ),
+      backgroundColor: Colors.transparent, // Relies on AppShell mesh background
       body: SafeArea(
-        child: TabBarView(
-          controller: _tabController,
-          children: [
-            _CryptoDepositTab(cryptos: _cryptos),
-            const _FiatDepositTab(),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CryptoDepositTab extends StatefulWidget {
-  final List<Map<String, dynamic>> cryptos;
-  const _CryptoDepositTab({required this.cryptos});
-
-  @override
-  State<_CryptoDepositTab> createState() => _CryptoDepositTabState();
-}
-
-class _CryptoDepositTabState extends State<_CryptoDepositTab> {
-  int _selectedIndex = 0;
-
-  // Mock deposit address (would be real wallet address from backend in production)
-  static const String _mockDepositAddress = '0x742d35Cc6634C0532925a3b8D4C9f5Ba1234abcd';
-
-  @override
-  Widget build(BuildContext context) {
-    final selected = widget.cryptos[_selectedIndex];
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'SELECT ASSET',
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey, letterSpacing: 1.5),
-          ),
-          const SizedBox(height: 12),
-
-          // Crypto selector strip
-          SizedBox(
-            height: 64,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: widget.cryptos.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (ctx, i) {
-                final c = widget.cryptos[i];
-                final isSelected = _selectedIndex == i;
-                return GestureDetector(
-                  onTap: () => setState(() => _selectedIndex = i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? (c['color'] as Color).withOpacity(0.15)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isSelected ? c['color'] as Color : Colors.grey.withOpacity(0.3),
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          c['icon'] as String,
-                          style: TextStyle(fontSize: 18, color: c['color'] as Color),
-                        ),
-                        Text(
-                          c['symbol'] as String,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: isSelected ? c['color'] as Color : Colors.grey,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-
-          const SizedBox(height: 24),
-
-          AppCard(
-            border: Border.all(color: (selected['color'] as Color).withOpacity(0.3)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Network Active Pill
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: AppTheme.success.withOpacity(0.1),
+                  border: Border.all(color: AppTheme.success.withOpacity(0.2)),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundColor: (selected['color'] as Color).withOpacity(0.1),
-                      child: Text(selected['icon'] as String,
-                          style: TextStyle(fontSize: 20, color: selected['color'] as Color)),
-                    ),
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(selected['name'] as String,
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                        Text(selected['network'] as String,
-                            style: const TextStyle(color: Colors.grey, fontSize: 12)),
-                      ],
-                    ),
+                    Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppTheme.success, shape: BoxShape.circle)),
+                    const SizedBox(width: 8),
+                    const Text('NETWORK ACTIVE', style: TextStyle(color: AppTheme.success, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
                   ],
                 ),
-                const SizedBox(height: 20),
+              ),
+              const SizedBox(height: 24),
+              const Text('Deposit Crypto', style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900, letterSpacing: -1)),
+              const SizedBox(height: 12),
+              const Text('Secure instant settlements via decentralized protocols.', style: TextStyle(color: Colors.grey, fontSize: 14)),
+              const SizedBox(height: 48),
 
-                const Text('Deposit Address', style: TextStyle(color: Colors.grey, fontSize: 12)),
-                const SizedBox(height: 6),
-                GestureDetector(
-                  onTap: () {
-                    Clipboard.setData(const ClipboardData(text: _mockDepositAddress));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Address copied!'), duration: Duration(seconds: 2)),
-                    );
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.grey.withOpacity(0.15)),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _mockDepositAddress,
-                            style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const Icon(Icons.copy, size: 16, color: Colors.grey),
-                      ],
-                    ),
+              // Main Card
+              Align(
+                alignment: Alignment.center,
+                child: Container(
+                  width: double.infinity,
+                  constraints: const BoxConstraints(maxWidth: 500),
+                  padding: const EdgeInsets.all(32),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1A1B23),
+                    borderRadius: BorderRadius.circular(16),
                   ),
-                ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('SELECT ASSET', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey, letterSpacing: 2)),
+                      const SizedBox(height: 16),
+                      // Dropdown mock
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF22262F),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 24, height: 24,
+                              decoration: BoxDecoration(color: AppTheme.primary.withOpacity(0.2), shape: BoxShape.circle),
+                              child: const Center(child: Text('\$', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 12))),
+                            ),
+                            const SizedBox(width: 12),
+                            const Text('USDT', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                            const Spacer(),
+                            const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          _MiniAssetPill('BTC'),
+                          const SizedBox(width: 8),
+                          _MiniAssetPill('ETH'),
+                        ],
+                      ),
+                      const SizedBox(height: 32),
 
-                const SizedBox(height: 16),
-                AppCard(
-                  padding: const EdgeInsets.all(12),
-                  border: Border.all(color: Colors.amber.withOpacity(0.4)),
-                  child: Row(
-                    children: const [
-                      Icon(Icons.info_outline, color: Colors.amber, size: 16),
-                      SizedBox(width: 8),
-                      Expanded(
+                      // Image
+                      Center(
+                        child: Container(
+                          width: 200,
+                          height: 200,
+                          decoration: BoxDecoration(
+                            color: Colors.pink[100],
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Center(child: Icon(Icons.account_balance_wallet, size: 48, color: Colors.brown)),
+                        ),
+                      ),
+                      const SizedBox(height: 32),
+
+                      Center(
+                        child: Column(
+                          children: [
+                            const Text('DEPOSIT NETWORK', style: TextStyle(fontSize: 10, color: Colors.grey, letterSpacing: 2, fontWeight: FontWeight.bold)),
+                            const SizedBox(height: 8),
+                            const Text('ERC20 Mainnet', style: TextStyle(color: AppTheme.success, fontSize: 16, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 32),
+
+                      const Text('YOUR ERC20 WALLET ADDRESS', style: TextStyle(fontSize: 10, color: Colors.grey, letterSpacing: 2, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF101216),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: const Color(0xFF22262F)),
+                              ),
+                              child: const Text('0x742d...438f44e', style: TextStyle(fontFamily: 'monospace', fontSize: 14)),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: AppTheme.primary,
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: [BoxShadow(color: AppTheme.primary.withOpacity(0.4), blurRadius: 10)],
+                            ),
+                            child: const Icon(Icons.content_copy, color: Color(0xFF1A1B23), size: 20),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+
+                      // Warning box
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF22262F).withOpacity(0.5),
+                          border: const Border(left: BorderSide(color: AppTheme.primary, width: 3)),
+                        ),
                         child: Text(
-                          'Only send the correct asset to this address. Wrong sends are irreversible.',
-                          style: TextStyle(fontSize: 12),
+                          '"Send only USDT to this address via the ERC20 network. Other assets may be permanently lost."',
+                          style: TextStyle(color: Colors.grey[400], fontStyle: FontStyle.italic, fontSize: 13, height: 1.5),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ],
-            ),
-          ),
+              ),
 
-          const SizedBox(height: 24),
-          AppButton(
-            text: 'I\'ve sent the deposit',
-            icon: Icons.check_circle_outline,
-            isFullWidth: true,
-            isSecondary: true,
-            onPressed: () {},
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FiatDepositTab extends StatelessWidget {
-  const _FiatDepositTab();
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'INSTANT DEPOSIT',
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey, letterSpacing: 1.5),
-          ),
-          const SizedBox(height: 16),
-          
-          LiquidButton(
-            text: 'Pay with Apple Pay',
-            icon: Icons.apple,
-            height: 64,
-            isFullWidth: true,
-            color: Colors.white,
-            onPressed: () {},
-          ),
-          const SizedBox(height: 12),
-          
-          LiquidButton(
-            text: 'Pay with Google Pay',
-            icon: Icons.payment,
-            height: 64,
-            isFullWidth: true,
-            color: AppTheme.lightBackground,
-            onPressed: () {},
-          ),
-          const SizedBox(height: 12),
-          
-          LiquidButton(
-            text: 'Credit / Debit Card (Visa, MC, Verve)',
-            icon: Icons.credit_card,
-            height: 64,
-            isSecondary: true,
-            isFullWidth: true,
-            onPressed: () {},
-          ),
-          
-          const SizedBox(height: 32),
-          const Text(
-            'OTHER METHODS',
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey, letterSpacing: 1.5),
-          ),
-          const SizedBox(height: 16),
-          
-          _AltMethodBox(icon: Icons.account_balance, title: 'Bank Transfer', subtitle: 'Wire / SEPA (1-3 days)'),
-          const SizedBox(height: 12),
-          _AltMethodBox(icon: Icons.paypal, title: 'PayPal', subtitle: 'Instant Transfer'),
-          const SizedBox(height: 12),
-          _AltMethodBox(icon: Icons.phone_android, title: 'Mobile Money', subtitle: 'M-Pesa, MTN, etc.'),
-
-          const SizedBox(height: 32),
-          AppCard(
-            border: Border.all(color: AppTheme.success.withOpacity(0.3)),
-            child: Row(
-              children: [
-                Icon(Icons.verified_user_outlined, color: AppTheme.success, size: 24),
-                const SizedBox(width: 16),
-                const Expanded(
-                  child: Text(
-                    'All deposits are secured with 256-bit AES encryption and go directly to your non-custodial wallet.',
-                    style: TextStyle(fontSize: 13, height: 1.4),
+              const SizedBox(height: 24),
+              // Current Status
+              Align(
+                alignment: Alignment.center,
+                child: Container(
+                  width: double.infinity,
+                  constraints: const BoxConstraints(maxWidth: 500),
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1A1B23),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('CURRENT STATUS', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey, letterSpacing: 2)),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              const Icon(Icons.sync, color: AppTheme.success, size: 16),
+                              const SizedBox(width: 8),
+                              const Text('Awaiting Confirmation', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                            ],
+                          ),
+                        ],
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          const Text('CONFIRMATIONS', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.grey, letterSpacing: 2)),
+                          const SizedBox(height: 8),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              const Text('0', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 16)),
+                              const Text(' / 12', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.grey)),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+
+              const SizedBox(height: 16),
+              // Recent Transactions
+              Align(
+                alignment: Alignment.center,
+                child: Container(
+                  width: double.infinity,
+                  constraints: const BoxConstraints(maxWidth: 500),
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1A1B23),
+                    borderRadius: BorderRadius.circular(12),
+                    border: const Border(left: BorderSide(color: AppTheme.success, width: 3)),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(color: AppTheme.success.withOpacity(0.1), shape: BoxShape.circle),
+                        child: const Icon(Icons.history, color: AppTheme.success, size: 20),
+                      ),
+                      const SizedBox(width: 16),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Recent Transactions', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                            SizedBox(height: 4),
+                            Text('Check explorer for real-time tracking', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right, color: Colors.grey),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 60),
+            ],
           ),
-          const SizedBox(height: 40),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _AltMethodBox extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-
-  const _AltMethodBox({required this.icon, required this.title, required this.subtitle});
-
+class _MiniAssetPill extends StatelessWidget {
+  final String text;
+  const _MiniAssetPill(this.text);
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        children: [
-          CircleAvatar(
-            backgroundColor: AppTheme.primary.withOpacity(0.1),
-            child: Icon(icon, color: AppTheme.primary, size: 20),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                Text(subtitle, style: const TextStyle(color: Colors.grey, fontSize: 12)),
-              ],
-            ),
-          ),
-          const Icon(Icons.chevron_right, color: Colors.grey),
-        ],
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.transparent,
+        border: Border.all(color: Colors.grey.withOpacity(0.3)),
+        borderRadius: BorderRadius.circular(4),
       ),
+      child: Text(text, style: const TextStyle(fontSize: 10, color: Colors.grey)),
     );
   }
 }
