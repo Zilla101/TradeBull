@@ -1,0 +1,21 @@
+# Environments
+.env
+.env.local
+.venv
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Debug/Temp
+debug_deps.py
+*.log
+tmp/
+
+# IDEs
+.vscode/
+.idea/
+.DS_Store

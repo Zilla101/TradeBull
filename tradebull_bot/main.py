@@ -1,9 +1,18 @@
 import time
 import sys
+import signal
 from market_analyzer import MarketAnalyzer
 from trade_executor import TradeExecutor
 from telegram_alerter import TelegramAlerter
 from config import config
+
+def signal_handler(sig, frame):
+    print("\n[!] Shutdown signal received. Cleaning up...")
+    # Add any cleanup logic here (e.g. closing sockets)
+    sys.exit(0)
+
+signal.signal(signal.SIGINT, signal_handler)
+signal.signal(signal.SIGTERM, signal_handler)
 
 def main():
     print("=======================================")
@@ -32,21 +41,30 @@ def main():
             else:
                 for event in events:
                     title = event.get("title", "Unknown Event")
-                    decision = analyzer.analyze_market_gap(event)
+                    analysis = analyzer.analyze_market_gap(event)
+                    decision = analysis.get("decision", "AVOID")
+                    reason = analysis.get("reason", "N/A")
+                    confidence = analysis.get("confidence", 0)
                     
-                    if decision in ["BUY_YES", "BUY_NO"]:
-                        print(f"[SIGNAL: {decision}] Gap detected on: '{title}'")
-                        alerter.send_alert(f"🚨 SIGNAL DETECTED: {decision}\nMarket: {title}")
-                        executor.execute_trade(decision, title)
-                        alerter.send_alert(f"✅ Trade Executed on {title}\nAction: {decision} | Size: ${config.MAX_TRADE_AMOUNT_USD}\nMode: {config.TRADE_ALLOCATION_MODE}")
+                    if decision in ["BUY_YES", "BUY_NO"] and confidence >= 0.7:
+                        print(f"\n[SIGNAL: {decision}] Confidence: {confidence*100:.0f}% | Market: '{title}'")
+                        print(f"[*] Reason: {reason}")
+                        
+                        alerter.send_alert(f"🚨 SIGNAL DETECTED: {decision}\nMarket: {title}\nReason: {reason}")
+                        executor.execute_trade(analysis, title)
                         
                         # Prevents spamming trades
                         time.sleep(2)
                         
                     elif decision == "HOLD":
-                        print(f"[SIGNAL: HOLD] Monitoring: '{title}'")
+                        # Silent monitoring for HOLD to avoid logs spam
+                        pass
+                    else:
+                        # Avoided or low confidence
+                        if confidence > 0.5:
+                            print(f"[INFO] Skipped (Low Confidence {confidence*100:.0f}%): {title}")
 
-            print(f"[-] Sleeping for {scan_interval_seconds} seconds before next scan...")
+            print(f"\n[-] Sleeping for {scan_interval_seconds} seconds before next scan...")
             time.sleep(scan_interval_seconds)
             
     except KeyboardInterrupt:

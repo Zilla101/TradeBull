@@ -27,53 +27,77 @@ class MarketAnalyzer:
             print(f"[ERROR] Failed to fetch markets: {e}")
             return []
 
-    def get_ai_decision(self, event_title: str, yes_price: float, no_price: float) -> str:
-        """Sends market data to GPT-4o to make a trading decision."""
+    def get_ai_decision(self, event_title: str, yes_price: float, no_price: float, description: str = "") -> Dict[str, Any]:
+        """Sends market data to GPT-4o to make a trading decision with reasoning."""
         if not self.ai_client:
-            # Fallback heuristic if no API key is provided
+            # Fallback heuristic
             total = yes_price + no_price
-            if total < 0.95: return "BUY_YES" if yes_price > no_price else "BUY_NO"
-            return "HOLD"
+            gap = 1.0 - total
+            if gap > 0.02: 
+                return {"decision": "BUY_YES" if yes_price > no_price else "BUY_NO", "confidence": 0.6, "reason": "Arbitrage gap detected (no AI available)"}
+            return {"decision": "HOLD", "confidence": 1.0, "reason": "Prices stable"}
 
         try:
-            prompt = f"Analyze Polymarket betting event: '{event_title}'. Current prices: YES({yes_price}), NO({no_price}). Decide the best action out of [BUY_YES, BUY_NO, HOLD, AVOID]. Return ONLY the action word."
+            prompt = (
+                f"Analyze this Polymarket predictive event:\n"
+                f"Title: {event_title}\n"
+                f"Description: {description[:200]}\n"
+                f"YES Price: ${yes_price:.3f}\n"
+                f"NO Price: ${no_price:.3f}\n\n"
+                f"TASK: Decide if there is a significant mispricing or arbitrage opportunity.\n"
+                f"Return JSON: {{\"decision\": \"BUY_YES\" | \"BUY_NO\" | \"HOLD\" | \"AVOID\", \"confidence\": 0.0-1.0, \"reason\": \"string\"}}"
+            )
+            
             response = self.ai_client.chat.completions.create(
                 model="gpt-4o",
                 messages=[
-                    {"role": "system", "content": "You are a quantitative crypto trading bot designed to find arbitrage and sentiment gaps in predictive markets."},
+                    {"role": "system", "content": "You are a quant trading bot specializing in predictive markets. Focus on arbitrage (YES+NO != 1) and sentiment gaps."},
                     {"role": "user", "content": prompt}
                 ],
-                max_tokens=10,
-                temperature=0.2
+                response_format={"type": "json_object"},
+                max_tokens=150,
+                temperature=0.1
             )
-            decision = response.choices[0].message.content.strip().upper()
-            if decision in ["BUY_YES", "BUY_NO", "HOLD", "AVOID"]:
-                return decision
-            return "HOLD"
+            data = json.loads(response.choices[0].message.content)
+            return {
+                "decision": data.get("decision", "HOLD").upper(),
+                "confidence": float(data.get("confidence", 0)),
+                "reason": data.get("reason", "N/A")
+            }
         except Exception as e:
-            # Fallback
-            return "AVOID"
+            print(f"[ERROR] AI Analysis failed: {e}")
+            return {"decision": "AVOID", "confidence": 0, "reason": str(e)}
 
-    def analyze_market_gap(self, event: Dict[str, Any]) -> str:
+    def analyze_market_gap(self, event: Dict[str, Any]) -> Dict[str, Any]:
         """Prepares orderbook data and routes it to the AI."""
         markets = event.get("markets", [])
         if not markets:
-            return "AVOID"
+            return {"decision": "AVOID"}
             
         market = markets[0]
         outcome_prices = market.get("outcomePrices")
-        if not outcome_prices or len(outcome_prices) < 2:
-            return "AVOID"
+        clob_token_ids = market.get("clobTokenIds") # Usually [YES_ID, NO_ID]
+        
+        if not outcome_prices or len(outcome_prices) < 2 or not clob_token_ids:
+            return {"decision": "AVOID"}
             
         try:
             yes_price = float(outcome_prices[0])
             no_price = float(outcome_prices[1])
             title = event.get("title", "")
+            description = event.get("description", "")
             
-            return self.get_ai_decision(title, yes_price, no_price)
+            analysis = self.get_ai_decision(title, yes_price, no_price, description)
             
-        except (ValueError, TypeError):
-            return "AVOID"
+            # Attach token metadata for the executor
+            analysis["yes_token_id"] = clob_token_ids[0]
+            analysis["no_token_id"] = clob_token_ids[1]
+            analysis["market_id"] = market.get("id")
+            
+            return analysis
+            
+        except (ValueError, TypeError, IndexError):
+            return {"decision": "AVOID"}
 
     def scan_and_decide(self):
         print("\n=== TRADING BOT: SCANNING MARKETS ===")
