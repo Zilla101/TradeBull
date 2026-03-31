@@ -1,0 +1,9 @@
+{
+    "summary": {
+        "initial_capital": 1000.0,
+        "current_balance": 1000.0,
+        "active_trades": 0,
+        "total_trades": 0
+    },
+    "history": []
+}

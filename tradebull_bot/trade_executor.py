@@ -44,8 +44,13 @@ class TradeExecutor:
         if decision not in ["BUY_YES", "BUY_NO"]:
             return
 
-        amount = config.MAX_TRADE_AMOUNT_USD
+        amount   = config.MAX_TRADE_AMOUNT_USD
         token_id = analysis.get("yes_token_id") if decision == "BUY_YES" else analysis.get("no_token_id")
+
+        # ── Sprint 3: Guard against missing token ID ──────────────────────────
+        if not token_id:
+            print(f"[SKIP] {decision} on '{event_title[:40]}' — token_id is None. Market data incomplete.")
+            return
         
         print("\n===============================")
         print("      EXECUTING TRADE          ")

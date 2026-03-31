@@ -24,7 +24,7 @@ class PolymarketMarket {
 
   factory PolymarketMarket.fromJson(Map<String, dynamic> json) {
     final yesPrice = (json['bestAsk'] ?? 0.5) as double;
-    final noPrice = 1.0 - (json['bestBid'] ?? 0.5) as double;
+    final noPrice = 1.0 - (json['bestBid'] ?? 0.5);
     final total = yesPrice + noPrice;
     return PolymarketMarket(
       id: json['id']?.toString() ?? '',

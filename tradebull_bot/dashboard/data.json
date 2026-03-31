@@ -1,0 +1,557 @@
+{
+    "summary": {
+        "initial_capital": 1000.0,
+        "current_balance": 886.8648625690412,
+        "active_trades": 1,
+        "total_trades": 21
+    },
+    "history": [
+        {
+            "timestamp": "15:33:29",
+            "side": "AVOID",
+            "reason": "No trend detected",
+            "study_points": [],
+            "status": "STUDY"
+        },
+        {
+            "timestamp": "15:33:39",
+            "side": "AVOID",
+            "reason": "No trend detected",
+            "study_points": [],
+            "status": "STUDY"
+        },
+        {
+            "timestamp": "15:34:13",
+            "side": "AVOID",
+            "reason": "No trend detected",
+            "study_points": [],
+            "status": "STUDY"
+        },
+        {
+            "timestamp": "15:34:34",
+            "side": "AVOID",
+            "reason": "No trend detected",
+            "study_points": [],
+            "status": "STUDY"
+        },
+        {
+            "timestamp": "15:34:51",
+            "side": "AVOID",
+            "reason": "No trend detected",
+            "study_points": [],
+            "status": "STUDY"
+        },
+        {
+            "timestamp": "15:35:16",
+            "side": "BUY_YES",
+            "reason": "FALLBACK: Bullish 7D Trend. Kelly=38.00%.",
+            "study_points": [
+                {
+                    "t": 1774362916,
+                    "c": 0.5472,
+                    "v": 0
+                },
+                {
+                    "t": 1774449316,
+                    "c": 0.5873,
+                    "v": 0
+                },
+                {
+                    "t": 1774535716,
+                    "c": 0.6273,
+                    "v": 0
+                },
+                {
+                    "t": 1774622116,
+                    "c": 0.6674,
+                    "v": 0
+                },
+                {
+                    "t": 1774708516,
+                    "c": 0.7074,
+                    "v": 0
+                },
+                {
+                    "t": 1774794916,
+                    "c": 0.7475,
+                    "v": 0
+                },
+                {
+                    "t": 1774881316,
+                    "c": 0.7875,
+                    "v": 0
+                }
+            ],
+            "status": "STUDY"
+        },
+        {
+            "timestamp": "15:35:16",
+            "market_id": null,
+            "side": "BUY_YES",
+            "amount": 100.0,
+            "kelly_fraction": 0.38,
+            "entry_price": 0.6673694230744404,
+            "current_price": 0.2865724444687663,
+            "confidence": 0.88,
+            "reason": "STOP-LOSS: -5.0% floor hit (-57.06%). Position closed.",
+            "study_points": [
+                {
+                    "t": 1774362916,
+                    "c": 0.5472,
+                    "v": 0
+                },
+                {
+                    "t": 1774449316,
+                    "c": 0.5873,
+                    "v": 0
+                },
+                {
+                    "t": 1774535716,
+                    "c": 0.6273,
+                    "v": 0
+                },
+                {
+                    "t": 1774622116,
+                    "c": 0.6674,
+                    "v": 0
+                },
+                {
+                    "t": 1774708516,
+                    "c": 0.7074,
+                    "v": 0
+                },
+                {
+                    "t": 1774794916,
+                    "c": 0.7475,
+                    "v": 0
+                },
+                {
+                    "t": 1774881316,
+                    "c": 0.7875,
+                    "v": 0
+                }
+            ],
+            "pnl": -57.0594,
+            "status": "CLOSED",
+            "peak_pnl": 0.0
+        },
+        {
+            "timestamp": "15:35:40",
+            "side": "AVOID",
+            "reason": "No trend detected",
+            "study_points": [],
+            "status": "STUDY"
+        },
+        {
+            "timestamp": "15:35:59",
+            "side": "AVOID",
+            "reason": "No trend detected",
+            "study_points": [],
+            "status": "STUDY"
+        },
+        {
+            "timestamp": "15:36:13",
+            "side": "BUY_YES",
+            "reason": "FALLBACK: Bullish 7D Trend. Kelly=38.00%.",
+            "study_points": [
+                {
+                    "t": 1774362973,
+                    "c": 0.235,
+                    "v": 0
+                },
+                {
+                    "t": 1774449373,
+                    "c": 0.2522,
+                    "v": 0
+                },
+                {
+                    "t": 1774535773,
+                    "c": 0.2694,
+                    "v": 0
+                },
+                {
+                    "t": 1774622173,
+                    "c": 0.2866,
+                    "v": 0
+                },
+                {
+                    "t": 1774708573,
+                    "c": 0.3038,
+                    "v": 0
+                },
+                {
+                    "t": 1774794973,
+                    "c": 0.321,
+                    "v": 0
+                },
+                {
+                    "t": 1774881373,
+                    "c": 0.3382,
+                    "v": 0
+                }
+            ],
+            "status": "STUDY"
+        },
+        {
+            "timestamp": "15:36:13",
+            "market_id": null,
+            "side": "BUY_YES",
+            "amount": 100.0,
+            "kelly_fraction": 0.38,
+            "entry_price": 0.2865724444687663,
+            "current_price": 0.3832441033756964,
+            "confidence": 0.88,
+            "reason": "TAKE-PROFIT: +33.73% target reached. Banking.",
+            "study_points": [
+                {
+                    "t": 1774362973,
+                    "c": 0.235,
+                    "v": 0
+                },
+                {
+                    "t": 1774449373,
+                    "c": 0.2522,
+                    "v": 0
+                },
+                {
+                    "t": 1774535773,
+                    "c": 0.2694,
+                    "v": 0
+                },
+                {
+                    "t": 1774622173,
+                    "c": 0.2866,
+                    "v": 0
+                },
+                {
+                    "t": 1774708573,
+                    "c": 0.3038,
+                    "v": 0
+                },
+                {
+                    "t": 1774794973,
+                    "c": 0.321,
+                    "v": 0
+                },
+                {
+                    "t": 1774881373,
+                    "c": 0.3382,
+                    "v": 0
+                }
+            ],
+            "pnl": 33.7338,
+            "status": "CLOSED",
+            "peak_pnl": 33.7338
+        },
+        {
+            "timestamp": "15:36:28",
+            "side": "BUY_YES",
+            "reason": "FALLBACK: Bullish 7D Trend. Kelly=38.00%.",
+            "study_points": [
+                {
+                    "t": 1774362988,
+                    "c": 0.3143,
+                    "v": 0
+                },
+                {
+                    "t": 1774449388,
+                    "c": 0.3373,
+                    "v": 0
+                },
+                {
+                    "t": 1774535788,
+                    "c": 0.3602,
+                    "v": 0
+                },
+                {
+                    "t": 1774622188,
+                    "c": 0.3832,
+                    "v": 0
+                },
+                {
+                    "t": 1774708588,
+                    "c": 0.4062,
+                    "v": 0
+                },
+                {
+                    "t": 1774794988,
+                    "c": 0.4292,
+                    "v": 0
+                },
+                {
+                    "t": 1774881388,
+                    "c": 0.4522,
+                    "v": 0
+                }
+            ],
+            "status": "STUDY"
+        },
+        {
+            "timestamp": "15:36:28",
+            "market_id": null,
+            "side": "BUY_YES",
+            "amount": 100.0,
+            "kelly_fraction": 0.38,
+            "entry_price": 0.3832441033756964,
+            "current_price": 0.33601024591060497,
+            "confidence": 0.88,
+            "reason": "STOP-LOSS: -5.0% floor hit (-12.32%). Position closed.",
+            "study_points": [
+                {
+                    "t": 1774362988,
+                    "c": 0.3143,
+                    "v": 0
+                },
+                {
+                    "t": 1774449388,
+                    "c": 0.3373,
+                    "v": 0
+                },
+                {
+                    "t": 1774535788,
+                    "c": 0.3602,
+                    "v": 0
+                },
+                {
+                    "t": 1774622188,
+                    "c": 0.3832,
+                    "v": 0
+                },
+                {
+                    "t": 1774708588,
+                    "c": 0.4062,
+                    "v": 0
+                },
+                {
+                    "t": 1774794988,
+                    "c": 0.4292,
+                    "v": 0
+                },
+                {
+                    "t": 1774881388,
+                    "c": 0.4522,
+                    "v": 0
+                }
+            ],
+            "pnl": -12.3247,
+            "status": "CLOSED",
+            "peak_pnl": 0.0
+        },
+        {
+            "timestamp": "15:36:48",
+            "side": "AVOID",
+            "reason": "No trend detected",
+            "study_points": [],
+            "status": "STUDY"
+        },
+        {
+            "timestamp": "15:36:58",
+            "side": "BUY_YES",
+            "reason": "FALLBACK: Bullish 7D Trend. Kelly=38.00%.",
+            "study_points": [
+                {
+                    "t": 1774363018,
+                    "c": 0.2755,
+                    "v": 0
+                },
+                {
+                    "t": 1774449418,
+                    "c": 0.2957,
+                    "v": 0
+                },
+                {
+                    "t": 1774535818,
+                    "c": 0.3158,
+                    "v": 0
+                },
+                {
+                    "t": 1774622218,
+                    "c": 0.336,
+                    "v": 0
+                },
+                {
+                    "t": 1774708618,
+                    "c": 0.3562,
+                    "v": 0
+                },
+                {
+                    "t": 1774795018,
+                    "c": 0.3763,
+                    "v": 0
+                },
+                {
+                    "t": 1774881418,
+                    "c": 0.3965,
+                    "v": 0
+                }
+            ],
+            "status": "STUDY"
+        },
+        {
+            "timestamp": "15:36:58",
+            "market_id": null,
+            "side": "BUY_YES",
+            "amount": 100.0,
+            "kelly_fraction": 0.38,
+            "entry_price": 0.33601024591060497,
+            "current_price": 0.4116637807639112,
+            "confidence": 0.88,
+            "reason": "TAKE-PROFIT: +22.52% target reached. Banking.",
+            "study_points": [
+                {
+                    "t": 1774363018,
+                    "c": 0.2755,
+                    "v": 0
+                },
+                {
+                    "t": 1774449418,
+                    "c": 0.2957,
+                    "v": 0
+                },
+                {
+                    "t": 1774535818,
+                    "c": 0.3158,
+                    "v": 0
+                },
+                {
+                    "t": 1774622218,
+                    "c": 0.336,
+                    "v": 0
+                },
+                {
+                    "t": 1774708618,
+                    "c": 0.3562,
+                    "v": 0
+                },
+                {
+                    "t": 1774795018,
+                    "c": 0.3763,
+                    "v": 0
+                },
+                {
+                    "t": 1774881418,
+                    "c": 0.3965,
+                    "v": 0
+                }
+            ],
+            "pnl": 22.5152,
+            "status": "CLOSED",
+            "peak_pnl": 22.5152
+        },
+        {
+            "timestamp": "15:37:10",
+            "side": "BUY_YES",
+            "reason": "FALLBACK: Bullish 7D Trend. Kelly=38.00%.",
+            "study_points": [
+                {
+                    "t": 1774363030,
+                    "c": 0.3376,
+                    "v": 0
+                },
+                {
+                    "t": 1774449430,
+                    "c": 0.3623,
+                    "v": 0
+                },
+                {
+                    "t": 1774535830,
+                    "c": 0.387,
+                    "v": 0
+                },
+                {
+                    "t": 1774622230,
+                    "c": 0.4117,
+                    "v": 0
+                },
+                {
+                    "t": 1774708630,
+                    "c": 0.4364,
+                    "v": 0
+                },
+                {
+                    "t": 1774795030,
+                    "c": 0.4611,
+                    "v": 0
+                },
+                {
+                    "t": 1774881430,
+                    "c": 0.4858,
+                    "v": 0
+                }
+            ],
+            "status": "STUDY"
+        },
+        {
+            "timestamp": "15:37:10",
+            "market_id": null,
+            "side": "BUY_YES",
+            "amount": 100.0,
+            "kelly_fraction": 0.38,
+            "entry_price": 0.4116637807639112,
+            "current_price": 0.4116637807639112,
+            "confidence": 0.88,
+            "reason": "FALLBACK: Bullish 7D Trend. Kelly=38.00%.",
+            "study_points": [
+                {
+                    "t": 1774363030,
+                    "c": 0.3376,
+                    "v": 0
+                },
+                {
+                    "t": 1774449430,
+                    "c": 0.3623,
+                    "v": 0
+                },
+                {
+                    "t": 1774535830,
+                    "c": 0.387,
+                    "v": 0
+                },
+                {
+                    "t": 1774622230,
+                    "c": 0.4117,
+                    "v": 0
+                },
+                {
+                    "t": 1774708630,
+                    "c": 0.4364,
+                    "v": 0
+                },
+                {
+                    "t": 1774795030,
+                    "c": 0.4611,
+                    "v": 0
+                },
+                {
+                    "t": 1774881430,
+                    "c": 0.4858,
+                    "v": 0
+                }
+            ],
+            "pnl": 0.0,
+            "status": "OPEN",
+            "peak_pnl": 0.0
+        },
+        {
+            "timestamp": "15:37:24",
+            "side": "AVOID",
+            "reason": "No trend detected",
+            "study_points": [],
+            "status": "STUDY"
+        },
+        {
+            "timestamp": "15:37:46",
+            "side": "AVOID",
+            "reason": "No trend detected",
+            "study_points": [],
+            "status": "STUDY"
+        },
+        {
+            "timestamp": "15:38:16",
+            "side": "AVOID",
+            "reason": "No trend detected",
+            "study_points": [],
+            "status": "STUDY"
+        }
+    ]
+}

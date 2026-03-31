@@ -19,6 +19,8 @@ class Config:
     
     # AI Engine
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+    OPENCLAW_API_BASE = os.getenv("OPENCLAW_API_BASE", "http://127.0.0.1:18789/v1")
+    OPENCLAW_GATEWAY_TOKEN = os.getenv("OPENCLAW_GATEWAY_TOKEN", "")
 
     # Trading Risk Parameters
     TRADE_ALLOCATION_MODE = os.getenv("TRADE_ALLOCATION_MODE", "manual")
