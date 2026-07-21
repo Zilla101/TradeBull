@@ -2,37 +2,44 @@
    TradeBull Pro — Binance-grade dark terminal UI
    ═══════════════════════════════════════════════════════════════════ */
 
-/* ── Design Tokens ─────────────────────────────────────────────── */
+/* ── Neural Expressive Design Tokens ─────────────────────────────────────────────── */
 :root {
-    --bg-base:        #0b0e11;
-    --bg-surface:     #161a1e;
-    --bg-card:        #1e2329;
-    --bg-card-hover:  #242a32;
-    --bg-input:       #2b3139;
-    --border:         #2b3139;
-    --border-light:   #363d47;
+    --bg-base:        #05070a;
+    --bg-surface:     #0a0f14;
+    --bg-card:        rgba(18, 24, 32, 0.85);
+    --bg-card-hover:  rgba(24, 32, 42, 0.92);
+    --bg-input:       rgba(30, 38, 48, 0.6);
+    --border:         rgba(255,255,255,0.08);
+    --border-light:   rgba(255,255,255,0.15);
 
-    --text-primary:   #eaecef;
-    --text-secondary: #848e9c;
-    --text-muted:     #5a6474;
+    --text-primary:   #f0f4f8;
+    --text-secondary: #a8b3c7;
+    --text-muted:     #6b7a8f;
 
-    --accent:         #f0b90b;          /* Binance gold */
-    --accent-dim:     rgba(240,185,11,0.12);
-    --blue:           #1890ff;
-    --blue-dim:       rgba(24,144,255,0.12);
+    /* Neural Expressive: high-contrast neon green/cyan */
+    --accent:         #00ff9f;          /* Neon green */
+    --accent-dim:     rgba(0, 255, 159, 0.15);
+    --cyan:           #00f0ff;          /* Neon cyan */
+    --cyan-dim:       rgba(0, 240, 255, 0.12);
+    --blue:           #3b82f6;
+    --blue-dim:       rgba(59, 130, 246, 0.12);
 
-    --green:          #0ecb81;
-    --green-dim:      rgba(14,203,129,0.10);
-    --red:            #f6465d;
-    --red-dim:        rgba(246,70,93,0.10);
-    --neutral:        #848e9c;
+    --green:          #00ff9f;
+    --green-dim:      rgba(0, 255, 159, 0.10);
+    --red:            #ff4757;
+    --red-dim:        rgba(255, 71, 87, 0.10);
+    --neutral:        #a8b3c7;
 
-    --sidebar-w:      220px;
-    --topbar-h:       52px;
-    --radius:         8px;
-    --radius-lg:      12px;
-    --transition:     0.18s ease;
-    --font:           'Inter', -apple-system, sans-serif;
+    --sidebar-w:      240px;
+    --topbar-h:       56px;
+    --radius:         12px;
+    --radius-lg:      20px;
+    --transition:     0.2s cubic-bezier(0.23, 1, 0.32, 1);
+    --font:           'Inter', -apple-system, system-ui, sans-serif;
+
+    /* For Gaussian blurs */
+    --blur: 24px;
+    --glass-bg: rgba(15, 20, 28, 0.65);
 }
 
 /* ── Reset ─────────────────────────────────────────────────────── */
@@ -60,11 +67,14 @@ svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width:
     position: fixed; top: 0; left: 0;
     width: var(--sidebar-w);
     height: 100vh;
-    background: var(--bg-surface);
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--blur));
+    -webkit-backdrop-filter: blur(var(--blur));
     border-right: 1px solid var(--border);
     display: flex; flex-direction: column;
     z-index: 200;
     transition: transform var(--transition);
+    box-shadow: 4px 0 30px rgba(0,0,0,0.4);
 }
 
 .sidebar-brand {
@@ -72,15 +82,15 @@ svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width:
     padding: 20px 18px 24px;
     border-bottom: 1px solid var(--border);
 }
-.brand-icon {
-    width: 32px; height: 32px; border-radius: 6px;
-    background: var(--accent);
-    color: #000; font-weight: 800; font-size: 12px;
-    display: flex; align-items: center; justify-content: center;
+.brand-logo {
+    width: 34px; height: 34px; border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid var(--border-light);
+    box-shadow: 0 0 12px var(--accent-dim);
     flex-shrink: 0;
 }
-.brand-text { font-size: 16px; font-weight: 600; letter-spacing: 0.3px; }
-.brand-text strong { color: var(--accent); }
+.brand-text { font-size: 17px; font-weight: 600; letter-spacing: 0.4px; }
+.brand-text strong { color: var(--cyan); text-shadow: 0 0 8px var(--cyan-dim); }
 
 /* Nav links */
 .sidebar-nav {
@@ -97,11 +107,13 @@ svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width:
 }
 .nav-link:hover { background: var(--bg-input); color: var(--text-primary); }
 .nav-link.active {
-    background: var(--accent-dim);
-    color: var(--accent);
-    border: 1px solid rgba(240,185,11,0.2);
+    background: var(--glass-bg);
+    color: var(--cyan);
+    border: 1px solid var(--cyan-dim);
+    box-shadow: 0 0 15px var(--cyan-dim);
+    text-shadow: 0 0 6px var(--cyan-dim);
 }
-.nav-link.active svg { stroke: var(--accent); }
+.nav-link.active svg { stroke: var(--cyan); }
 
 /* Footer */
 .sidebar-footer {
@@ -112,10 +124,11 @@ svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width:
 .engine-badge {
     display: flex; align-items: center; gap: 8px;
     font-size: 11px; font-weight: 600;
-    color: var(--green);
-    background: var(--green-dim);
-    padding: 6px 10px; border-radius: 20px;
+    color: var(--cyan);
+    background: var(--cyan-dim);
+    padding: 6px 12px; border-radius: 20px;
     letter-spacing: 0.5px;
+    border: 1px solid var(--border-light);
 }
 .wallet-chip {
     display: flex; flex-direction: column;
@@ -125,14 +138,57 @@ svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width:
 
 /* ════════════════════════ PULSE DOT ═══════════════════════════════ */
 .pulse-dot {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: var(--green);
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--cyan);
     flex-shrink: 0;
-    animation: pulseAnim 2s ease-in-out infinite;
+    box-shadow: 0 0 10px var(--cyan);
+    animation: pulseAnim 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 @keyframes pulseAnim {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(14,203,129,0.6); }
-    50%       { box-shadow: 0 0 0 5px rgba(14,203,129,0); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.7); }
+    50%       { box-shadow: 0 0 0 12px rgba(0, 240, 255, 0); }
+}
+
+/* ════════════════════════ NEURAL EXPRESSIVE ENHANCEMENTS ═══════════════════════════ */
+.live-pill {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 600;
+    color: var(--cyan);
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--cyan-dim);
+    box-shadow: 0 0 10px var(--cyan-dim);
+}
+.live-pill .pulse-dot {
+    background: var(--cyan);
+    box-shadow: 0 0 6px var(--cyan);
+}
+
+.card {
+    position: relative;
+    overflow: hidden;
+}
+.card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+        to bottom right,
+        transparent 30%,
+        var(--cyan-dim) 50%,
+        transparent 70%
+    );
+    opacity: 0.1;
+    transition: transform 0.6s;
+    pointer-events: none;
+}
+.card:hover::before {
+    transform: translate(20%, 20%);
 }
 
 /* ════════════════════════ MOBILE TOPBAR ═══════════════════════════ */
@@ -191,26 +247,35 @@ svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width:
     display: flex; gap: 10px; flex-wrap: wrap;
 }
 .stat-card {
-    flex: 1; min-width: 130px;
-    background: var(--bg-card);
+    flex: 1; min-width: 140px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--blur));
+    -webkit-backdrop-filter: blur(var(--blur));
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    padding: 14px 16px;
-    display: flex; flex-direction: column; gap: 4px;
-    transition: border-color var(--transition);
+    padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 6px;
+    transition: all var(--transition);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
 }
-.stat-card:hover { border-color: var(--border-light); }
+.stat-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 1px var(--accent-dim);
+}
 .stat-label {
     font-size: 10px; font-weight: 600;
-    color: var(--text-muted); letter-spacing: 0.8px;
+    color: var(--text-muted); letter-spacing: 1.5px;
+    text-transform: uppercase;
 }
 .stat-value {
-    font-size: 20px; font-weight: 700;
-    color: var(--text-primary); line-height: 1.2;
+    font-size: 22px; font-weight: 700;
+    color: var(--text-primary); line-height: 1.1;
+    text-shadow: 0 0 12px var(--green-dim);
 }
 .stat-value.positive { color: var(--green); }
 .stat-value.negative { color: var(--red); }
-.stat-value.green-glow { color: var(--green); font-size: 13px; font-weight: 600; }
+.stat-value.green-glow { color: var(--cyan); font-size: 13px; font-weight: 600; text-shadow: 0 0 10px var(--cyan-dim); }
 
 /* ════════════════════════ TABS ════════════════════════════════════ */
 .tab-content { display: none; flex-direction: column; gap: 16px; }
@@ -218,11 +283,19 @@ svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width:
 
 /* ════════════════════════ CARDS ═══════════════════════════════════ */
 .card {
-    background: var(--bg-card);
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--blur));
+    -webkit-backdrop-filter: blur(var(--blur));
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    padding: 18px;
+    padding: 20px;
     display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    transition: all var(--transition);
+}
+.card:hover {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 1px var(--cyan-dim), 0 15px 50px rgba(0, 240, 255, 0.1);
 }
 .card-header {
     display: flex; align-items: center; justify-content: space-between;
@@ -362,4 +435,79 @@ svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width:
     .stat-value { font-size: 15px; }
     .card { padding: 14px; }
     .main { padding: 10px; }
+}
+/* === NEURAL EXPRESSIVE ADDITIONS FOR PREMIUM FEEL === */
+body {
+    background: linear-gradient(135deg, var(--bg-base) 0%, #0a0c10 100%);
+}
+
+.card, .stat-card {
+    position: relative;
+    border: 1px solid var(--border);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover, .stat-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--cyan);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 
+                0 0 0 1px var(--cyan-dim),
+                0 0 20px var(--cyan-dim);
+}
+
+.nav-link.active {
+    background: linear-gradient(90deg, var(--glass-bg), rgba(0, 240, 255, 0.05));
+}
+
+.badge, .chip {
+    background: var(--glass-bg);
+    border: 1px solid var(--border-light);
+    color: var(--cyan);
+    text-shadow: 0 0 4px var(--cyan-dim);
+}
+
+#positions-body tr:hover, .logs-feed > div:hover {
+    background: var(--bg-input);
+    border-left: 3px solid var(--cyan);
+}
+
+.stat-value {
+    font-feature-settings: "tnum";
+}
+
+/* -- Pro terminal extras (candles + ledger) ----------------------- */
+.tv-chart { width: 100%; height: 100%; min-height: 300px; }
+.chart-wrap-tall { height: 340px; min-height: 300px; position: relative; }
+.mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; }
+.col-arb { color: #f0c14b !important; font-weight: 600; }
+.col-pos { color: var(--green) !important; }
+.col-neg { color: var(--red) !important; }
+.chip-win { background: var(--green-dim); color: var(--green); border: 1px solid rgba(0,255,159,0.25); }
+.chip-loss { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,71,87,0.25); }
+.chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 0.4px; }
+.chip-open { background: var(--cyan-dim); color: var(--cyan); }
+.chip-closed { background: rgba(255,255,255,0.06); color: var(--text-secondary); }
+.chip-study { background: rgba(255,255,255,0.04); color: var(--text-muted); }
+.ledger-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.ledger-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 6px;
+}
+.ledger-pill span { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.ledger-pill strong { font-size: 16px; font-weight: 700; font-family: "IBM Plex Mono", monospace; }
+.ledger-table th { white-space: nowrap; }
+.empty-row { text-align: center; color: var(--text-muted); padding: 28px !important; }
+.log-detail { color: var(--text-secondary); font-size: 12px; opacity: 0.9; }
+.stats-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+@media (max-width: 768px) {
+    .chart-wrap-tall { height: 260px; min-height: 240px; }
+    .ledger-table { font-size: 11px; }
 }

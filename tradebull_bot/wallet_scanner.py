@@ -1,9 +1,13 @@
 from web3 import Web3
 from config import config
+from rpc_fallback import rpc_manager
 
 class WalletScanner:
     def __init__(self):
-        self.w3 = Web3(Web3.HTTPProvider(config.WEB3_PROVIDER_URI))
+        # Use multi-node fallback for resilience (from Security Blueprints)
+        provider_url = rpc_manager.get_provider_url()
+        self.w3 = Web3(Web3.HTTPProvider(provider_url))
+        print(f"[WalletScanner] Using RPC: {provider_url}")
 
     def scan_wallet(self, address: str):
         print(f"\n--- SCANNING WALLET: {address} ---")
@@ -18,8 +22,9 @@ class WalletScanner:
             try:
                 checksum_address = self.w3.to_checksum_address(address)
                 balance_wei = self.w3.eth.get_balance(checksum_address)
-                balance_eth = self.w3.from_wei(balance_wei, 'ether')
-                print(f"Network Balance: {balance_eth:.4f} ETH")
+                balance_native = self.w3.from_wei(balance_wei, 'ether')
+                # Polymarket is on Polygon — native gas token is POL/MATIC, not ETH
+                print(f"Network Balance: {balance_native:.4f} POL/MATIC (native)")
             except Exception as e:
                 print(f"[ERROR] Failed to fetch balance: {e}")
         print("-----------------------------------")

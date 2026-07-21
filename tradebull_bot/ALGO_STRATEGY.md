@@ -1,6 +1,6 @@
 # TradeBull: Core Strategy & Edge Mechanics
 
-This document outlines the core mathematical and strategic logic powering the TradeBull OpenClaw Engine. It serves as the baseline learning architecture for the bot's artificial intelligence, prioritizing "Quality over Quantity".
+This document outlines the core mathematical and strategic logic powering the TradeBull engine (quant rules + optional Google Gemini). It prioritizes "Quality over Quantity".
 
 ## 1. High-Frequency Arbitrage Engine
 - **The Spread Rule**: On volatile predictive markets (e.g., 5-minute BTC/ETH contracts), the absolute rule of probability dictates that `YES + NO = $1.00`.
@@ -29,7 +29,7 @@ World events do not operate on US Eastern Standard Time (EST). The bot capitaliz
 
 ---
 
-## 6. Implementation Plan — OpenClaw Engine v2
+## 6. Implementation Plan — TradeBull Engine v2
 
 > **Objective**: Harden the existing bot into a production-grade, self-improving quantitative system. Every upgrade maps directly to a gap discovered in the codebase audit (March 2026).
 
@@ -88,7 +88,7 @@ World events do not operate on US Eastern Standard Time (EST). The bot capitaliz
 > **Method**: Each sprint targets one phase. Order is dependency-driven: data → signals → execution → viz → cloud → devops.
 
 ### ✅ Sprint 0 — Environment Baseline *(already done)*
-- [x] `.env` configured with Polymarket, OpenAI, Telegram keys
+- [x] `.env` configured with Polymarket, Gemini (`GEMINI_API_KEY`), Telegram keys
 - [x] Virtual environment (`venv`) created, `requirements.txt` installed
 - [x] Demo run (`run_demo.py`) verified end-to-end
 - [x] Dashboard (`dashboard/index.html`) rendering `data.json`

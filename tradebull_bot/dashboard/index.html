@@ -4,149 +4,171 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <title>TradeBull Pro · Trading Terminal</title>
-    <meta name="description" content="TradeBull autonomous AI trading terminal — real-time Polymarket signal engine with Kelly Criterion sizing.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="TradeBull_Logo.jfif" type="image/jpeg">
     <link rel="stylesheet" href="styles.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- TradingView Lightweight Charts (pro candlesticks) -->
+    <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
 
-<!-- ══════════════════════ SIDEBAR ══════════════════════ -->
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
-        <div class="brand-icon">TB</div>
+        <img src="TradeBull_Logo.jfif" alt="TradeBull" class="brand-logo">
         <span class="brand-text">Trade<strong>Bull</strong></span>
     </div>
-
     <nav class="sidebar-nav">
-        <a href="#" class="nav-link active" id="nav-terminal" onclick="switchTab('terminal', this)">
+        <a href="#" class="nav-link active" onclick="switchTab('terminal', this)">
             <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-            Terminal
+            Overview
         </a>
-        <a href="#" class="nav-link" id="nav-positions" onclick="switchTab('positions', this)">
+        <a href="#" class="nav-link" onclick="switchTab('positions', this)">
             <svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h18M9 21V9"/></svg>
-            Positions
+            Trade Ledger
         </a>
-        <a href="#" class="nav-link" id="nav-signals" onclick="switchTab('signals', this)">
+        <a href="#" class="nav-link" onclick="switchTab('signals', this)">
             <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            Signal Log
+            Engine Log
         </a>
     </nav>
-
     <div class="sidebar-footer">
         <div class="engine-badge">
             <div class="pulse-dot"></div>
-            <span>OpenClaw Engine</span>
+            <span>Quant Brain (no OpenClaw)</span>
         </div>
         <div class="wallet-chip">
-            <small>WALLET</small>
-            <span id="wallet-addr">0xE101...31a2</span>
+            <small>PAPER</small>
+            <span id="wallet-addr">TradeBull Demo</span>
         </div>
     </div>
 </aside>
 
-<!-- ══════════════════════ MOBILE TOP BAR ══════════════════════ -->
 <header class="mobile-topbar">
-    <button class="hamburger" id="hamburger-btn" onclick="toggleSidebar()">
-        <span></span><span></span><span></span>
-    </button>
-    <div class="brand-text-mobile">Trade<strong>Bull</strong> <span>PRO</span></div>
-    <div class="live-pill">
-        <div class="pulse-dot"></div>LIVE
+    <button class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+    <div class="brand-text-mobile">
+        <img src="TradeBull_Logo.jfif" alt="" style="width:22px;height:22px;border-radius:4px;vertical-align:middle;margin-right:6px;object-fit:cover;">
+        Trade<strong>Bull</strong>
     </div>
+    <div class="live-pill"><div class="pulse-dot"></div>LIVE</div>
 </header>
 
-<!-- ══════════════════════ MAIN ══════════════════════ -->
 <main class="main" id="main-panel">
 
-    <!-- Stats Bar -->
     <div class="stats-bar">
-        <div class="stat-card" id="card-balance">
-            <span class="stat-label">DEMO CAPITAL</span>
+        <div class="stat-card">
+            <span class="stat-label">EQUITY</span>
             <span class="stat-value" id="balance">$1,000.00</span>
         </div>
         <div class="stat-card">
-            <span class="stat-label">TOTAL P&L</span>
-            <span class="stat-value positive" id="roi">+0.00%</span>
+            <span class="stat-label">CASH</span>
+            <span class="stat-value" id="cash">$1,000.00</span>
         </div>
         <div class="stat-card">
-            <span class="stat-label">OPEN TRADES</span>
-            <span class="stat-value" id="active-trades">0</span>
+            <span class="stat-label">REALIZED P&amp;L</span>
+            <span class="stat-value" id="realized">$0.00</span>
         </div>
         <div class="stat-card">
-            <span class="stat-label">TOTAL TRADES</span>
-            <span class="stat-value" id="total-trades">0</span>
+            <span class="stat-label">UNREALIZED</span>
+            <span class="stat-value" id="unrealized">$0.00</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">STAKED</span>
+            <span class="stat-value" id="staked">$0.00</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">OPEN / TOTAL</span>
+            <span class="stat-value" id="trade-counts">0 / 0</span>
         </div>
         <div class="stat-card desktop-only">
-            <span class="stat-label">ENGINE STATUS</span>
-            <span class="stat-value green-glow">● SCANNING</span>
+            <span class="stat-label">ENGINE</span>
+            <span class="stat-value green-glow" id="engine-status">● SCANNING</span>
         </div>
     </div>
 
-    <!-- ── TAB: TERMINAL ── -->
+    <!-- OVERVIEW -->
     <div class="tab-content active" id="tab-terminal">
         <div class="grid-2col">
-
-            <!-- Chart Card -->
             <div class="card chart-card">
                 <div class="card-header">
-                    <span class="card-title">7-DAY MARKET SIGNAL</span>
-                    <span class="badge" id="chart-asset-name">Scanning markets…</span>
+                    <span class="card-title">PRICE · CANDLESTICKS</span>
+                    <span class="badge" id="chart-asset-name">No market selected</span>
                 </div>
-                <div class="chart-wrap">
-                    <canvas id="marketChart"></canvas>
+                <div class="chart-wrap chart-wrap-tall" id="candle-wrap">
+                    <div id="candleChart" class="tv-chart"></div>
                 </div>
-                <div class="chart-meta" id="chart-meta">
-                    <span class="meta-item" id="meta-confidence">Confidence: —</span>
-                    <span class="meta-item" id="meta-kelly">Kelly f*: —</span>
-                    <span class="meta-item" id="meta-trend">Trend: —</span>
+                <div class="chart-meta">
+                    <span class="meta-item" id="meta-confidence">p_true: —</span>
+                    <span class="meta-item" id="meta-kelly">Kelly: —</span>
+                    <span class="meta-item" id="meta-trend">—</span>
                 </div>
             </div>
-
-            <!-- Equity Curve Card -->
             <div class="card">
                 <div class="card-header">
-                    <span class="card-title">EQUITY CURVE</span>
-                    <span class="badge neutral">Portfolio</span>
+                    <span class="card-title">EQUITY</span>
+                    <span class="badge neutral" id="roi-badge">ROI —</span>
                 </div>
-                <div class="chart-wrap">
-                    <canvas id="equityChart"></canvas>
+                <div class="chart-wrap chart-wrap-tall">
+                    <div id="equityChart" class="tv-chart"></div>
                 </div>
             </div>
-
         </div>
 
-        <!-- Signal Log (mini) -->
-        <div class="card logs-card">
-            <div class="card-header">
-                <span class="card-title">ALGO REASONING LOG</span>
-                <span class="badge">Live</span>
-            </div>
-            <div class="logs-feed" id="logs">
-                <div class="log-row sys">[SYS] Initializing OpenClaw Sentinel…</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ── TAB: POSITIONS ── -->
-    <div class="tab-content" id="tab-positions">
         <div class="card">
             <div class="card-header">
-                <span class="card-title">ACTIVE CONTRACTS</span>
-                <span class="badge" id="positions-count">0 Open</span>
+                <span class="card-title">OPEN POSITIONS</span>
+                <span class="badge" id="open-mini-count">0</span>
             </div>
             <div class="table-wrap">
-                <table class="data-table" id="positions-table">
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th>MARKET</th>
                             <th>SIDE</th>
                             <th>ENTRY</th>
-                            <th>CURRENT</th>
-                            <th>SIZE</th>
-                            <th>KELLY f*</th>
-                            <th>P&L</th>
+                            <th>MARK</th>
+                            <th>STAKED</th>
+                            <th>VALUE</th>
+                            <th>P&amp;L $</th>
+                            <th>P&amp;L %</th>
+                        </tr>
+                    </thead>
+                    <tbody id="open-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card logs-card">
+            <div class="card-header">
+                <span class="card-title">QUANT BRAIN LOG</span>
+                <span class="badge">Live</span>
+            </div>
+            <div class="logs-feed" id="logs"></div>
+        </div>
+    </div>
+
+    <!-- TRADE LEDGER -->
+    <div class="tab-content" id="tab-positions">
+        <div class="ledger-summary" id="ledger-summary"></div>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">ALL TRADES · STAKE · WON / LOST</span>
+                <span class="badge" id="positions-count">0</span>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table ledger-table">
+                    <thead>
+                        <tr>
+                            <th>TIME</th>
+                            <th>MARKET</th>
+                            <th>SIDE</th>
+                            <th>ENTRY</th>
+                            <th>EXIT / MARK</th>
+                            <th>STAKED</th>
+                            <th>VALUE</th>
+                            <th>P&amp;L $</th>
+                            <th>P&amp;L %</th>
+                            <th>RESULT</th>
                             <th>STATUS</th>
                         </tr>
                     </thead>
@@ -156,22 +178,18 @@
         </div>
     </div>
 
-    <!-- ── TAB: SIGNAL LOG ── -->
+    <!-- ENGINE LOG -->
     <div class="tab-content" id="tab-signals">
         <div class="card">
             <div class="card-header">
-                <span class="card-title">FULL SIGNAL HISTORY</span>
+                <span class="card-title">FULL ENGINE HISTORY</span>
             </div>
             <div class="logs-feed tall" id="full-logs"></div>
         </div>
     </div>
-
 </main>
 
-<!-- Overlay for mobile sidebar -->
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
-
-<audio id="tradeSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
 <script src="app.js"></script>
 </body>
 </html>
