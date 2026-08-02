@@ -1,14 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/providers/theme_provider.dart';
-import '../../core/providers/wallet_list_provider.dart';
-import '../../core/widgets/app_card.dart';
 import '../../core/widgets/liquid_button.dart';
 import '../../core/widgets/portfolio_chart.dart';
-import '../../features/ai/ai_allocation_sheet.dart';
-import '../shell/app_shell.dart';
-import '../deposit/deposit_screen.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});

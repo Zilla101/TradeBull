@@ -15,6 +15,7 @@ Usage:
 """
 
 from typing import Dict
+from trade_utils import position_summary
 
 
 class BayesianBeliefTracker:
@@ -82,3 +83,25 @@ if __name__ == "__main__":
         print(f"After cycle {cycle} (conf={conf:.0%}):  belief = {post:.4f}")
 
     print(f"\nFinal beliefs: {tracker.summary()}")
+
+    # Demonstrate trading formulas for the top market
+    top = tracker.summary()
+    if top:
+        top_mid, top_belief = next(iter(top.items()))
+        print(f"\nTop market: {top_mid} belief={top_belief:.4f}")
+        demo_prices = [0.23, 0.245, 0.26, 0.28, 0.295, 0.31, 0.33, 0.35, 0.37]
+        ps = position_summary(
+            market_id=top_mid,
+            instrument="POLYMARKET-YES",
+            entry=0.34,
+            stop=0.30,
+            target=0.46,
+            account_balance=1000.0,
+            account_risk_pct=0.10,
+            win_rate=top_belief,
+            win_loss_ratio=1.5,
+            recent_prices=demo_prices,
+        )
+        print("\nPosition recommendation:")
+        for k, v in ps.items():
+            print(f"  {k}: {v}")

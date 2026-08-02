@@ -4,171 +4,309 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <title>TradeBull Pro · Trading Terminal</title>
+    <meta name="description" content="TradeBull autonomous AI trading terminal — real-time Polymarket signal engine with Kelly Criterion sizing.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="icon" href="TradeBull_Logo.jfif" type="image/jpeg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
-    <!-- TradingView Lightweight Charts (pro candlesticks) -->
-    <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
 </head>
 <body>
 
+<!-- ══════════════════════ SIDEBAR ══════════════════════ -->
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
-        <img src="TradeBull_Logo.jfif" alt="TradeBull" class="brand-logo">
+        <div class="brand-icon">TB</div>
         <span class="brand-text">Trade<strong>Bull</strong></span>
     </div>
+
     <nav class="sidebar-nav">
-        <a href="#" class="nav-link active" onclick="switchTab('terminal', this)">
+        <a href="#" class="nav-link active" id="nav-terminal" onclick="switchTab('terminal', this)">
             <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-            Overview
+            Terminal
         </a>
-        <a href="#" class="nav-link" onclick="switchTab('positions', this)">
+        <a href="#" class="nav-link" id="nav-positions" onclick="switchTab('positions', this)">
             <svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h18M9 21V9"/></svg>
-            Trade Ledger
+            Positions
         </a>
-        <a href="#" class="nav-link" onclick="switchTab('signals', this)">
+        <a href="#" class="nav-link" id="nav-signals" onclick="switchTab('signals', this)">
             <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            Engine Log
+            Signal Log
+        </a>
+        <a href="#" class="nav-link" id="nav-analytics" onclick="switchTab('pnl', this)">
+            <svg viewBox="0 0 24 24"><path d="M4 19V5M10 19v-8M16 19V9M22 19V3"/></svg>
+            Analytics
+        </a>
+        <a href="#" class="nav-link" id="nav-shadow" onclick="switchTab('shadow', this)">
+            <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+            Shadow MM
         </a>
     </nav>
+
     <div class="sidebar-footer">
         <div class="engine-badge">
             <div class="pulse-dot"></div>
-            <span>Quant Brain (no OpenClaw)</span>
+            <span>OpenClaw Engine</span>
         </div>
         <div class="wallet-chip">
-            <small>PAPER</small>
-            <span id="wallet-addr">TradeBull Demo</span>
+            <small>WALLET</small>
+            <span id="wallet-addr">0xE101...31a2</span>
         </div>
     </div>
 </aside>
 
+<!-- ══════════════════════ MOBILE TOP BAR ══════════════════════ -->
 <header class="mobile-topbar">
-    <button class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
-    <div class="brand-text-mobile">
-        <img src="TradeBull_Logo.jfif" alt="" style="width:22px;height:22px;border-radius:4px;vertical-align:middle;margin-right:6px;object-fit:cover;">
-        Trade<strong>Bull</strong>
+    <button class="hamburger" id="hamburger-btn" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+    </button>
+    <div class="brand-text-mobile">Trade<strong>Bull</strong> <span>PRO</span></div>
+    <div class="live-pill">
+        <div class="pulse-dot"></div>LIVE
     </div>
-    <div class="live-pill"><div class="pulse-dot"></div>LIVE</div>
 </header>
 
+<!-- ══════════════════════ MAIN ══════════════════════ -->
 <main class="main" id="main-panel">
 
+    <!-- Stats Bar -->
     <div class="stats-bar">
-        <div class="stat-card">
-            <span class="stat-label">EQUITY</span>
+        <div class="stat-card" id="card-balance">
+            <span class="stat-label">DEMO CAPITAL</span>
             <span class="stat-value" id="balance">$1,000.00</span>
         </div>
         <div class="stat-card">
-            <span class="stat-label">CASH</span>
-            <span class="stat-value" id="cash">$1,000.00</span>
+            <span class="stat-label">TOTAL P&L</span>
+            <span class="stat-value positive" id="roi">+0.00%</span>
         </div>
         <div class="stat-card">
-            <span class="stat-label">REALIZED P&amp;L</span>
-            <span class="stat-value" id="realized">$0.00</span>
+            <span class="stat-label">OPEN TRADES</span>
+            <span class="stat-value" id="active-trades">0</span>
         </div>
         <div class="stat-card">
-            <span class="stat-label">UNREALIZED</span>
-            <span class="stat-value" id="unrealized">$0.00</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-label">STAKED</span>
-            <span class="stat-value" id="staked">$0.00</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-label">OPEN / TOTAL</span>
-            <span class="stat-value" id="trade-counts">0 / 0</span>
+            <span class="stat-label">TOTAL TRADES</span>
+            <span class="stat-value" id="total-trades">0</span>
         </div>
         <div class="stat-card desktop-only">
-            <span class="stat-label">ENGINE</span>
-            <span class="stat-value green-glow" id="engine-status">● SCANNING</span>
+            <span class="stat-label">ENGINE STATUS</span>
+            <span class="stat-value green-glow">● SCANNING</span>
         </div>
     </div>
 
-    <!-- OVERVIEW -->
+    <!-- ── TAB: TERMINAL ── -->
     <div class="tab-content active" id="tab-terminal">
         <div class="grid-2col">
+
+            <!-- Chart Card -->
             <div class="card chart-card">
                 <div class="card-header">
-                    <span class="card-title">PRICE · CANDLESTICKS</span>
-                    <span class="badge" id="chart-asset-name">No market selected</span>
+                    <span class="card-title">MARKET TERMINAL</span>
+                    <span class="badge" id="chart-asset-name">Scanning markets…</span>
+                    <div class="chart-toolbar">
+                        <select id="select-exchange"><option>binance</option><option>kraken</option></select>
+                        <input id="input-symbol" value="BTC/USDT" style="width:100px;margin-left:8px" />
+                        <select id="select-timeframe" style="margin-left:8px"><option value="1m">1m</option><option value="5m">5m</option><option value="1h">1h</option><option value="1d">1d</option></select>
+                        <button id="btn-fetch" class="btn small" style="margin-left:8px">Fetch</button>
+                    </div>
                 </div>
-                <div class="chart-wrap chart-wrap-tall" id="candle-wrap">
-                    <div id="candleChart" class="tv-chart"></div>
+                <div class="chart-wrap">
+                    <!-- LightweightCharts container for professional candlesticks -->
+                    <div id="marketChart" style="width:100%;height:100%;"></div>
                 </div>
-                <div class="chart-meta">
-                    <span class="meta-item" id="meta-confidence">p_true: —</span>
-                    <span class="meta-item" id="meta-kelly">Kelly: —</span>
-                    <span class="meta-item" id="meta-trend">—</span>
+                <div style="display:flex;gap:12px;margin-top:12px;align-items:flex-start">
+                    <div class="orderbook-panel">
+                        <strong id="orderbook-title">BTC/USDT order book</strong>
+                        <div id="orderbook-rows" style="margin-top:8px">No live orderbook</div>
+                    </div>
+                    <div class="quick-panel">
+                        <div style="font-weight:700;color:var(--text-secondary);font-size:12px">Quick Controls</div>
+                        <div style="margin-top:8px"><button class="btn small" id="btn-continuous">Run Continuous Demo</button></div>
+                    </div>
+                </div>
+                <div class="chart-meta" id="chart-meta">
+                    <span class="meta-item" id="meta-confidence">Confidence: —</span>
+                    <span class="meta-item" id="meta-kelly">Kelly f*: —</span>
+                    <span class="meta-item" id="meta-trend">Trend: —</span>
+                </div>
+            </div>
+
+            <!-- Equity Curve Card -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">EQUITY CURVE</span>
+                    <span class="badge neutral">Portfolio</span>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="equityChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Signal Log (mini) -->
+        <div class="card logs-card">
+            <div class="card-header">
+                <span class="card-title">ALGO REASONING LOG</span>
+                <span class="badge">Live</span>
+            </div>
+            <div class="logs-feed" id="logs">
+                <div class="log-row sys">[SYS] Initializing OpenClaw Sentinel…</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- P&L Summary Card (legacy demo) -->
+    <div class="tab-content" id="tab-pnl">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">P&L BREAKDOWN</span>
+                <span class="badge">Demo</span>
+            </div>
+            <div class="pnl-wrap" style="padding:12px">
+                <div id="gross-pnl" style="font-size:14px;color:var(--text-muted)">Profit: $0.00 · Loss: $0.00</div>
+                <div style="height:140px;margin-top:12px"><canvas id="pnlChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── TAB: SHADOW MM ANALYTICS (Phase H) ── -->
+    <div class="tab-content" id="tab-shadow">
+        <div class="shadow-banner">
+            <div>
+                <strong>SIMULATED EXECUTION</strong>
+                <span id="shadow-disclaimer">Shadow metrics approximate live performance — not a guarantee.</span>
+            </div>
+            <div class="shadow-banner-actions">
+                <span class="badge neutral" id="shadow-db-status">DB: —</span>
+                <button class="btn small" id="btn-shadow-refresh" type="button">Refresh</button>
+            </div>
+        </div>
+
+        <div class="stats-bar shadow-stats" id="shadow-kpi-bar">
+            <div class="stat-card"><span class="stat-label">NET P&L</span><span class="stat-value" id="sh-net-pnl">—</span></div>
+            <div class="stat-card"><span class="stat-label">FILL RATE</span><span class="stat-value" id="sh-fill-rate">—</span></div>
+            <div class="stat-card"><span class="stat-label">MAX DD</span><span class="stat-value" id="sh-max-dd">—</span></div>
+            <div class="stat-card"><span class="stat-label">LATENCY p95</span><span class="stat-value" id="sh-lat-p95">—</span></div>
+            <div class="stat-card"><span class="stat-label">WIN RATE</span><span class="stat-value" id="sh-win-rate">—</span></div>
+            <div class="stat-card"><span class="stat-label">SHARPE</span><span class="stat-value" id="sh-sharpe">—</span></div>
+        </div>
+
+        <div class="shadow-grid">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">P&L CURVE</span>
+                    <span class="badge">theoretical vs net</span>
+                </div>
+                <div class="chart-wrap shadow-chart"><canvas id="shPnlChart"></canvas></div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">DRAWDOWN</span>
+                    <span class="badge">session</span>
+                </div>
+                <div class="chart-wrap shadow-chart"><canvas id="shDdChart"></canvas></div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">FILL RATE TREND</span>
+                    <span class="badge">rolling</span>
+                </div>
+                <div class="chart-wrap shadow-chart"><canvas id="shFillRateChart"></canvas></div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">LATENCY HISTOGRAM</span>
+                    <span class="badge">ms</span>
+                </div>
+                <div class="chart-wrap shadow-chart"><canvas id="shLatencyChart"></canvas></div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">SLIPPAGE DISTRIBUTION</span>
+                    <span class="badge">bps</span>
+                </div>
+                <div class="chart-wrap shadow-chart"><canvas id="shSlipChart"></canvas></div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">WIN / LOSS</span>
+                    <span class="badge">count</span>
+                </div>
+                <div class="chart-wrap shadow-chart"><canvas id="shWinLossChart"></canvas></div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">EXPOSURE BY MARKET</span>
+                    <span class="badge">notional</span>
+                </div>
+                <div class="chart-wrap shadow-chart"><canvas id="shExposureChart"></canvas></div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">FILL PROBABILITY HEATMAP</span>
+                    <span class="badge">prior</span>
+                </div>
+                <div class="chart-wrap shadow-chart"><canvas id="shHeatmapChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="grid-2col" style="margin-top:16px">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">RECENT SHADOW FILLS</span>
+                    <span class="badge">sim</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table" id="sh-fills-table">
+                        <thead>
+                            <tr>
+                                <th>SIDE</th><th>PX</th><th>SIZE</th><th>SLIP bps</th>
+                                <th>ADV bps</th><th>LIQ</th><th>FEE</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sh-fills-body"></tbody>
+                    </table>
                 </div>
             </div>
             <div class="card">
                 <div class="card-header">
-                    <span class="card-title">EQUITY</span>
-                    <span class="badge neutral" id="roi-badge">ROI —</span>
+                    <span class="card-title">POSITIONS / EXPOSURE</span>
+                    <span class="badge" id="sh-pos-count">0</span>
                 </div>
-                <div class="chart-wrap chart-wrap-tall">
-                    <div id="equityChart" class="tv-chart"></div>
+                <div class="table-wrap">
+                    <table class="data-table" id="sh-pos-table">
+                        <thead>
+                            <tr>
+                                <th>MARKET</th><th>SIDE</th><th>QTY</th>
+                                <th>AVG</th><th>MARK</th><th>NOTIONAL</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sh-pos-body"></tbody>
+                    </table>
                 </div>
             </div>
-        </div>
-
-        <div class="card">
-            <div class="card-header">
-                <span class="card-title">OPEN POSITIONS</span>
-                <span class="badge" id="open-mini-count">0</span>
-            </div>
-            <div class="table-wrap">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>MARKET</th>
-                            <th>SIDE</th>
-                            <th>ENTRY</th>
-                            <th>MARK</th>
-                            <th>STAKED</th>
-                            <th>VALUE</th>
-                            <th>P&amp;L $</th>
-                            <th>P&amp;L %</th>
-                        </tr>
-                    </thead>
-                    <tbody id="open-body"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="card logs-card">
-            <div class="card-header">
-                <span class="card-title">QUANT BRAIN LOG</span>
-                <span class="badge">Live</span>
-            </div>
-            <div class="logs-feed" id="logs"></div>
         </div>
     </div>
 
-    <!-- TRADE LEDGER -->
+    <!-- ── TAB: POSITIONS ── -->
     <div class="tab-content" id="tab-positions">
-        <div class="ledger-summary" id="ledger-summary"></div>
         <div class="card">
             <div class="card-header">
-                <span class="card-title">ALL TRADES · STAKE · WON / LOST</span>
-                <span class="badge" id="positions-count">0</span>
+                <span class="card-title">ACTIVE CONTRACTS</span>
+                <span class="badge" id="positions-count">0 Open</span>
             </div>
             <div class="table-wrap">
-                <table class="data-table ledger-table">
+                <table class="data-table" id="positions-table">
                     <thead>
                         <tr>
-                            <th>TIME</th>
                             <th>MARKET</th>
                             <th>SIDE</th>
                             <th>ENTRY</th>
-                            <th>EXIT / MARK</th>
-                            <th>STAKED</th>
-                            <th>VALUE</th>
-                            <th>P&amp;L $</th>
-                            <th>P&amp;L %</th>
-                            <th>RESULT</th>
+                            <th>CURRENT</th>
+                            <th>SIZE</th>
+                            <th>KELLY f*</th>
+                            <th>P&L</th>
                             <th>STATUS</th>
                         </tr>
                     </thead>
@@ -178,18 +316,23 @@
         </div>
     </div>
 
-    <!-- ENGINE LOG -->
+    <!-- ── TAB: SIGNAL LOG ── -->
     <div class="tab-content" id="tab-signals">
         <div class="card">
             <div class="card-header">
-                <span class="card-title">FULL ENGINE HISTORY</span>
+                <span class="card-title">FULL SIGNAL HISTORY</span>
             </div>
             <div class="logs-feed tall" id="full-logs"></div>
         </div>
     </div>
+
 </main>
 
+<!-- Overlay for mobile sidebar -->
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
-<script src="app.js"></script>
+
+<audio id="tradeSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+<script src="app_runtime.js"></script>
+<script src="shadow_charts.js"></script>
 </body>
 </html>

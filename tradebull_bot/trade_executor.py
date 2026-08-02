@@ -1,423 +1,344 @@
 import time
-import random
-from typing import Optional
-
-import requests
-
+from collections import deque
 from config import config
-
-try:
-    from py_clob_client.client import ClobClient
-    from py_clob_client.clob_types import ApiCreds, MarketOrderArgs, OrderArgs, OrderType
-    from py_clob_client.order_builder.constants import BUY
-
-    try:
-        from py_clob_client.clob_types import LimitOrderArgs
-    except ImportError:
-        LimitOrderArgs = None  # older clients use OrderArgs
-except ImportError:
-    ClobClient = None
-    ApiCreds = None
-    BUY = "BUY"
-    OrderType = None
-    LimitOrderArgs = None
-    MarketOrderArgs = None
-    OrderArgs = None
+from clob_v2_client import (
+    CLOB_V2_AVAILABLE,
+    OrderType,
+    client_status,
+    create_clob_client,
+    place_market_buy,
+)
 
 
 class TradeExecutor:
     def __init__(self):
-        self.mode = config.TRADE_ALLOCATION_MODE
+        # Prefer explicit BOT_EXECUTION_MODE; fall back to legacy TRADE_ALLOCATION_MODE.
+        mode = (config.BOT_EXECUTION_MODE or config.TRADE_ALLOCATION_MODE or "shadow").lower()
+        if mode in ("auto", "live"):
+            mode = "live"
+        elif mode not in ("shadow", "manual", "live"):
+            mode = "shadow"
+        self.mode = mode
         self.client = None
-        self._last_nonce_time = 0.0
-        self._message_timestamps = []
-        self.bankroll_usd = float(config.LIVE_BANKROLL_USD)
-        self.active_wallet = "none"
+        self._last_trade_at = 0.0
+        self._consecutive_failures = 0
 
-        if str(self.mode).lower() == "auto" and not config.WEB3_PRIVATE_KEY:
-            print(
-                "[SAFETY] TRADE_ALLOCATION_MODE=auto but WEB3_PRIVATE_KEY is empty — "
-                "forcing safe no-send behavior"
-            )
+        # ── Lobstar safeguard: daily loss tracking ────────────────────────
+        self._session_start_equity = config.ACCOUNT_EQUITY_ESTIMATE_USD
+        self._session_realized_pnl = 0.0
+        self._daily_loss_breached = False
 
-        if not (config.WEB3_PRIVATE_KEY and config.POLYMARKET_API_KEY):
-            print("[*] TradeExecutor: no full live keys — simulation/manual only")
-            return
+        # ── Alpha Arena safeguard: rate limiter ───────────────────────────
+        self._trade_timestamps = deque(maxlen=config.MAX_TRADES_PER_HOUR)
 
-        if ClobClient is None:
-            print("[WARN] py-clob-client not installed — live trading disabled")
-            return
+        # ── Conflict detector: track recent signals ───────────────────────
+        self._recent_signals = {}  # market_id -> last decision
 
-        if str(self.mode).lower() == "auto":
-            print(
-                "[!] LIVE AUTO MODE — real orders will be sent when client is online. "
-                "Set TRADE_ALLOCATION_MODE=manual to paper-only."
-            )
-
-        try:
-            host = "https://clob.polymarket.com"
-            chain_id = 137  # Polygon
-            active_key = (
-                random.choice(config.OPERATIONAL_WALLETS)
-                if config.OPERATIONAL_WALLETS
-                else config.WEB3_PRIVATE_KEY
-            )
-            self.active_wallet = (active_key[:10] + "...") if active_key else "none"
-
-            creds = None
-            if ApiCreds is not None:
-                creds = ApiCreds(
-                    api_key=config.POLYMARKET_API_KEY,
-                    api_secret=config.POLYMARKET_API_SECRET,
-                    api_passphrase=config.POLYMARKET_API_PASSPHRASE,
+        status = client_status()
+        if not CLOB_V2_AVAILABLE:
+            print(f"[WARN] CLOB V2 SDK missing ({status.reason}). Live trading disabled.")
+        elif self.mode == "live" and status.ready:
+            self.client = create_clob_client(require_auth=True)
+            if self.client:
+                print(
+                    f"[+] TradeExecutor CLOB V2 ready | host={config.CLOB_HOST} "
+                    f"| chain={config.CLOB_CHAIN_ID} | collateral={config.CLOB_COLLATERAL}"
                 )
-
-            # Support both modern and older py-clob-client constructors
-            try:
-                self.client = ClobClient(
-                    host,
-                    key=active_key,
-                    chain_id=chain_id,
-                    creds=creds,
-                )
-            except TypeError:
-                self.client = ClobClient(
-                    host,
-                    key=active_key,
-                    chain_id=chain_id,
-                )
-                if creds is not None and hasattr(self.client, "set_api_creds"):
-                    self.client.set_api_creds(creds)
-
+            else:
+                print("[ERROR] Failed to init CLOB V2 client — falling back to non-live modes.")
+        else:
             print(
-                f"[+] TradeExecutor live CTF ready. Wallet: {self.active_wallet} "
-                f"mode={self.mode}"
+                f"[*] TradeExecutor mode={self.mode} | CLOB V2 available={status.available} "
+                f"| auth_ready={status.ready} ({status.reason})"
             )
-        except Exception as e:
-            print(f"[ERROR] Failed to init ClobClient: {e}")
-            self.client = None
 
-    def set_bankroll(self, usd: float):
-        """Update live bankroll used for Kelly sizing (call after balance query)."""
-        if usd and usd > 0:
-            self.bankroll_usd = float(usd)
+    # ── Dynamic equity tracking ──────────────────────────────────────────
 
-    def refresh_bankroll_from_chain(self):
-        """Pull real USDC / CLOB balance into sizing."""
-        try:
-            from balance import get_balance_service
+    def current_equity(self) -> float:
+        """Return live equity estimate (session start + realized P&L)."""
+        return max(0.0, self._session_start_equity + self._session_realized_pnl)
 
-            info = get_balance_service().get_bankroll_usd(self.client)
-            if info.get("usd"):
-                self.set_bankroll(float(info["usd"]))
-                print(f"[Balance] sizing bankroll=${info['usd']:.2f} ({info['source']})")
-            return info
-        except Exception as e:
-            print(f"[Balance] refresh failed: {e}")
-            return None
+    def record_trade_result(self, pnl: float):
+        """Record a realized P&L from a closed trade to update equity estimates."""
+        self._session_realized_pnl += pnl
+        if self._session_realized_pnl <= -(self._session_start_equity * config.DAILY_LOSS_LIMIT_PCT / 100.0):
+            self._daily_loss_breached = True
+            print(
+                f"[🛑 DAILY LOSS LIMIT] Session P&L ${self._session_realized_pnl:.2f} "
+                f"exceeds {config.DAILY_LOSS_LIMIT_PCT}% daily limit. ALL TRADING HALTED."
+            )
 
-    def _cryptographic_nonce_pacing(self):
-        now = time.time() * 1000
-        jitter = random.randint(0, max(config.NONCE_PACING_MS, 1))
-        sleep_ms = max(0, (self._last_nonce_time + config.NONCE_PACING_MS + jitter) - now)
-        if sleep_ms > 0:
-            time.sleep(sleep_ms / 1000.0)
-        self._last_nonce_time = time.time() * 1000
+    # ── Position sizing with fee adjustment ──────────────────────────────
 
-    def _query_live_fee_rate(self) -> float:
-        try:
-            resp = requests.get(config.FEE_RATE_ENDPOINT, timeout=2)
-            data = resp.json()
-            return float(data.get("feeRateBps", 0) or 0)
-        except Exception:
+    def _planned_amount(self, analysis: dict) -> float:
+        bet_fraction = max(0.0, min(0.5, float(analysis.get("kelly_bet_fraction", 0.0) or 0.0)))
+        if bet_fraction <= 0:
             return 0.0
 
-    def _record_message_for_volatility(self):
+        equity = self.current_equity()
+        if equity <= 0:
+            return 0.0
+
+        kelly_amount = equity * bet_fraction
+        equity_cap = equity * max(0.0, min(1.0, config.MAX_TRADE_FRACTION_OF_EQUITY))
+
+        fee_drag = kelly_amount * config.EXCHANGE_FEE_RATE * 2  # entry + exit
+        kelly_amount = max(0.0, kelly_amount - fee_drag)
+
+        amount = min(
+            config.MAX_TRADE_AMOUNT_USD,
+            config.ABSOLUTE_MAX_SINGLE_TRADE_USD,
+            equity_cap,
+            kelly_amount,
+        )
+        return round(amount, 2)
+
+    # ── Preflight checks (all safeguards aggregated) ─────────────────────
+
+    def _preflight(self, analysis: dict, event_title: str):
+        if self._daily_loss_breached:
+            return False, "DAILY LOSS LIMIT breached. All trading halted for this session.", 0.0
+
+        drawdown_pct = 0.0
+        if self._session_start_equity > 0:
+            drawdown_pct = (-self._session_realized_pnl / self._session_start_equity) * 100
+        if drawdown_pct >= config.SESSION_DRAWDOWN_HALT_PCT:
+            return False, (
+                f"Session drawdown {drawdown_pct:.1f}% exceeds "
+                f"{config.SESSION_DRAWDOWN_HALT_PCT}% halt threshold."
+            ), 0.0
+
+        if self._consecutive_failures >= config.MAX_CONSECUTIVE_EXECUTION_FAILURES:
+            return False, "Execution circuit breaker active after repeated failures.", 0.0
+
         now = time.time()
-        self._message_timestamps.append(now)
-        cutoff = now - 60
-        self._message_timestamps = [t for t in self._message_timestamps if t > cutoff]
+        while self._trade_timestamps and (now - self._trade_timestamps[0]) > 3600:
+            self._trade_timestamps.popleft()
+        if len(self._trade_timestamps) >= config.MAX_TRADES_PER_HOUR:
+            return False, f"Rate limit: {config.MAX_TRADES_PER_HOUR} trades/hour reached. Cooling down.", 0.0
 
-    def _is_volatility_spike(self) -> bool:
-        if len(self._message_timestamps) < 10:
-            return False
-        now = time.time()
-        recent = [t for t in self._message_timestamps if t > now - 5]
-        ma_rate = len(self._message_timestamps) / 60.0
-        current_rate = len(recent) / 5.0
-        return current_rate > (ma_rate * config.VOLATILITY_SPIKE_MULTIPLIER)
+        cooldown_remaining = config.EXECUTION_COOLDOWN_SECONDS - (now - self._last_trade_at)
+        if self._last_trade_at and cooldown_remaining > 0:
+            return False, f"Execution cooldown active for another {cooldown_remaining:.0f}s.", 0.0
 
-    def _size_usd(self, analysis: dict) -> float:
-        """Kelly-aware USD notional capped by real bankroll + config."""
-        kelly = float(analysis.get("kelly_bet_fraction") or 0.0)
-        if kelly <= 0:
-            conf = float(analysis.get("confidence") or 0.5)
-            entry = float(analysis.get("entry_price") or 0.5)
-            b = max((1.0 / max(entry, 0.01)) - 1.0, 0.01)
-            from market_analyzer import kelly_fraction
+        if analysis.get("evidence_quality") != "live":
+            return False, "Execution blocked because evidence is not live.", 0.0
 
-            kelly = kelly_fraction(conf, b=b)
+        confidence = float(analysis.get("confidence", 0.0) or 0.0)
+        if confidence < config.MIN_CONFIDENCE_TO_TRADE:
+            return False, (
+                f"Confidence {confidence:.2f} is below live threshold "
+                f"{config.MIN_CONFIDENCE_TO_TRADE:.2f}."
+            ), 0.0
 
-        risk = float(analysis.get("resolution_risk") or 0.0)
-        if risk > config.RESOLUTION_DISPUTE_FRICTION_THRESHOLD:
-            kelly *= 1.0 - config.POSITION_DOWNSCALE_PCT
+        regime = analysis.get("market_regime", "unknown")
+        regime_shift = float(analysis.get("regime_shift_score", 0.0) or 0.0)
+        if regime == "unstable" or regime_shift >= config.MAX_REGIME_SHIFT_SCORE:
+            return False, "Execution blocked by unstable market regime.", 0.0
 
-        amount = kelly * self.bankroll_usd
-        try:
-            from balance import get_balance_service
+        api_latency_ms = analysis.get("api_latency_ms")
+        if api_latency_ms and float(api_latency_ms) > config.MAX_MARKET_LATENCY_MS:
+            return False, "Execution blocked by stale market latency.", 0.0
 
-            amount = get_balance_service().size_cap_usd(amount, self.client)
-        except Exception:
-            amount = min(amount, config.MAX_TRADE_AMOUNT_USD, self.bankroll_usd)
-        return max(0.0, round(amount, 2))
+        amount = self._planned_amount(analysis)
+        if amount <= 0:
+            return False, "Execution blocked because Kelly sizing produced zero safe exposure.", 0.0
+
+        plan = analysis.get("position_plan") or {}
+        planned_risk = float(plan.get("risk_amount", 0.0) or 0.0)
+        if planned_risk and planned_risk > config.MAX_TRADE_AMOUNT_USD:
+            return False, "Execution blocked because planned position risk exceeds hard dollar cap.", 0.0
+
+        decision = analysis.get("decision")
+        token_id = analysis.get("yes_token_id") if decision == "BUY_YES" else analysis.get("no_token_id")
+        if not token_id:
+            return False, f"{decision} blocked for '{event_title[:40]}' because token_id is missing.", 0.0
+
+        market_id = analysis.get("market_id", event_title[:40])
+        prev_signal = self._recent_signals.get(market_id)
+        if prev_signal and prev_signal != decision:
+            return False, (
+                f"Conflicting signal detected: previous={prev_signal}, current={decision}. "
+                f"Skipping to avoid Alpha Arena-class whipsaw loss."
+            ), 0.0
+
+        return True, "", amount
 
     def execute_trade(self, analysis: dict, event_title: str):
         decision = analysis.get("decision")
-        if decision not in ("BUY_YES", "BUY_NO", "ARB_BOTH"):
-            return
+        if decision not in ["BUY_YES", "BUY_NO"]:
+            return {"status": "skipped", "reason": "No executable decision."}
 
-        if decision == "ARB_BOTH":
-            self._execute_arb_both(analysis, event_title)
-            return
+        allowed, reason, amount = self._preflight(analysis, event_title)
+        if not allowed:
+            print(f"[SKIP] {reason}")
+            return {"status": "skipped", "reason": reason, "amount": amount}
 
-        conf = float(analysis.get("confidence") or 0)
-        est_p = float(analysis.get("estimated_p") or 0)
-        bucket = str(analysis.get("accuracy_bucket") or "")
-        if config.PRECISION_MODE:
-            if bucket not in ("arb", "p90", "p90_favorite", "p85") and est_p < config.TARGET_ACCURACY:
-                print(f"[SKIP] precision gate — {event_title[:40]}")
-                return
-        elif conf < config.CONFIDENCE_THRESHOLD:
+        token_id = analysis.get("yes_token_id") if decision == "BUY_YES" else analysis.get("no_token_id")
+
+        if amount > config.ABSOLUTE_MAX_SINGLE_TRADE_USD:
             print(
-                f"[SKIP] conf {conf:.0%} < {config.CONFIDENCE_THRESHOLD:.0%} — {event_title[:40]}"
+                f"[🛑 LOBSTAR GUARD] Amount ${amount:.2f} exceeds absolute cap "
+                f"${config.ABSOLUTE_MAX_SINGLE_TRADE_USD:.2f}. Clamped."
             )
-            return
+            amount = config.ABSOLUTE_MAX_SINGLE_TRADE_USD
 
-        amount = self._size_usd(analysis)
-        if amount < 1.0:
-            print(f"[SKIP] Sized ${amount:.2f} too small")
-            return
-
-        token_id = (
-            analysis.get("yes_token_id")
-            if decision == "BUY_YES"
-            else analysis.get("no_token_id")
-        )
         if not token_id:
-            print(
-                f"[SKIP] {decision} on '{event_title[:40]}' — missing clob token_id"
-            )
-            return
-
-        entry_price = float(
-            analysis.get("entry_price")
-            or (
-                analysis.get("yes_price")
-                if decision == "BUY_YES"
-                else analysis.get("no_price")
-            )
-            or 0.5
-        )
+            print(f"[SKIP] {decision} on '{event_title[:40]}' — token_id is None. Market data incomplete.")
+            return {"status": "skipped", "reason": "Missing token_id"}
 
         print("\n===============================")
-        print("      EXECUTING TRADE")
+        print("      EXECUTING TRADE          ")
         print("===============================")
         print(f"Event:  {event_title}")
-        print(f"Action: {decision} | Token: {str(token_id)[:24]}...")
-        print(f"Amount: ${amount} @ ~{entry_price:.4f}")
+        print(f"Action: {decision} | Token: {token_id}")
+        print(f"Amount: ${amount} ({config.CLOB_COLLATERAL})")
+        print(f"Equity: ${self.current_equity():.2f} | Session P&L: ${self._session_realized_pnl:.2f}")
+        print(f"Mode:   {self.mode} | SDK: {config.CLOB_SDK}")
 
-        if str(self.mode).lower() != "auto":
-            print(f"[INFO] Mode={self.mode} (not auto). Trade not sent.")
-            return
+        if self.mode == "manual":
+            print("[INFO] Bot is in MANUAL mode. Trade aborted.")
+            return {"status": "manual", "amount": amount, "token_id": token_id}
+
+        if self.mode == "shadow":
+            print("[SHADOW] Order recorded for shadow evaluation only — no live post.")
+            self._recent_signals[analysis.get("market_id", event_title[:40])] = decision
+            self._trade_timestamps.append(time.time())
+            self._last_trade_at = time.time()
+            order_uid = None
+            try:
+                from shadow_store import LatencySample, get_shadow_store
+
+                store = get_shadow_store()
+                expected = float(analysis.get("entry_price") or 0) or None
+                size = (amount / expected) if expected else None
+                order_uid = store.insert_shadow_order(
+                    token_id=str(token_id),
+                    market_id=str(analysis.get("market_id") or event_title[:40]),
+                    side="BUY",
+                    price=expected,
+                    size=size,
+                    notional_usd=amount,
+                    status="shadow_pending",
+                    order_type="MARKET_FOK",
+                    strategy="signal_executor",
+                    reason=str(analysis.get("reason") or "")[:500],
+                    meta={
+                        "decision": decision,
+                        "confidence": analysis.get("confidence"),
+                        "event_title": event_title,
+                    },
+                )
+                store.insert_latency_event(
+                    stage="shadow_submit",
+                    market_id=str(analysis.get("market_id") or ""),
+                    token_id=str(token_id),
+                    sample=LatencySample(
+                        t_md_rx_ms=0.0,
+                        t_process_ms=float(analysis.get("api_latency_ms") or 0),
+                        t_decision_ms=float(analysis.get("api_latency_ms") or 0),
+                        t_submit_ms=float(analysis.get("api_latency_ms") or 0) + 1.0,
+                    ),
+                    meta={"order_uid": order_uid},
+                )
+            except Exception as shadow_err:
+                print(f"[SHADOW] Store write failed (non-fatal): {shadow_err}")
+            return {
+                "status": "shadow",
+                "amount": amount,
+                "token_id": token_id,
+                "sdk": config.CLOB_SDK,
+                "order_uid": order_uid,
+            }
 
         if not self.client:
-            print("[WARN] ClobClient offline — simulation only")
-            return
-
-        t0 = time.time()
-        self._cryptographic_nonce_pacing()
-        self._record_message_for_volatility()
-
-        if self._is_volatility_spike():
-            print(
-                f"   [DEFENSE] Volatility spike — widen {config.ARB_SPREAD_WIDEN_PCT*100:.1f}%"
-            )
-
-        fee_bps = self._query_live_fee_rate()
-        if fee_bps > 0:
-            print(f"   [FEE] feeRateBps={fee_bps}")
+            print("[WARN] CLOB V2 client is offline. (Simulation Only)")
+            self._recent_signals[analysis.get("market_id", event_title[:40])] = decision
+            self._trade_timestamps.append(time.time())
+            return {"status": "simulation", "amount": amount, "token_id": token_id}
 
         try:
-            is_arb = "ARBITRAGE" in str(analysis.get("reason", "")).upper()
-            # Convert USD notional → share size for limit orders
-            share_size = max(amount / max(entry_price, 0.01), 0.01)
+            exec_start = time.time()
+            resp = place_market_buy(
+                self.client,
+                token_id=token_id,
+                amount_usd=float(amount),
+                order_type=OrderType.FOK if OrderType else "FOK",
+                tick_size=config.CLOB_DEFAULT_TICK_SIZE,
+                user_usdc_balance=self.current_equity(),
+            )
+            exec_latency_ms = (time.time() - exec_start) * 1000
 
-            if not is_arb:
-                # Limit slightly inside the market for better fill
-                if decision == "BUY_YES":
-                    limit_price = max(
-                        0.01,
-                        min(entry_price - 0.001, entry_price * (1 - config.MAX_SLIPPAGE_HARD_CAP)),
+            # V2 responses may use slightly different keys; accept common shapes.
+            success = False
+            if isinstance(resp, dict):
+                success = bool(
+                    resp.get("success")
+                    or resp.get("orderID")
+                    or resp.get("order_id")
+                    or resp.get("id")
+                )
+            else:
+                success = resp is not None
+
+            if success:
+                self._consecutive_failures = 0
+                self._last_trade_at = time.time()
+                self._trade_timestamps.append(time.time())
+                self._recent_signals[analysis.get("market_id", event_title[:40])] = decision
+
+                filled_price = 0.0
+                if isinstance(resp, dict):
+                    filled_price = float(
+                        resp.get("avg_price")
+                        or resp.get("price")
+                        or 0
+                        or 0
                     )
-                else:
-                    limit_price = max(
-                        0.01,
-                        min(0.99, entry_price + 0.001),
-                    )
-                # Round to Polymarket tick (cents)
-                limit_price = round(limit_price, 2)
-                print(f"   [LIMIT] {share_size:.2f} shares @ {limit_price}")
-                resp = self.create_limit_order(str(token_id), limit_price, share_size, BUY)
-                self._verify_execution(resp, "limit")
-                print(f"   [MATRIX] {(time.time()-t0)*1000:.1f}ms")
-                return
+                expected_price = float(analysis.get("entry_price", 0) or 0)
+                if filled_price and expected_price:
+                    slippage_pct = abs(filled_price - expected_price) / expected_price * 100
+                    if slippage_pct > config.MAX_SLIPPAGE_PERCENT:
+                        print(
+                            f"[⚠️ SLIPPAGE] Filled at {filled_price:.4f} vs expected "
+                            f"{expected_price:.4f} ({slippage_pct:.2f}% slippage — exceeds "
+                            f"{config.MAX_SLIPPAGE_PERCENT}% cap)"
+                        )
 
-            # Arb / urgency → market (FOK) in USD amount
-            if MarketOrderArgs is None:
-                print("[ERROR] MarketOrderArgs unavailable")
-                return
-            order_args = MarketOrderArgs(
-                token_id=str(token_id),
-                amount=float(amount),
-                side=BUY,
-            )
-            signed_order = self.client.create_market_order(order_args)
-            resp = self.client.post_order(signed_order, OrderType.FOK)
-            if resp and resp.get("success"):
-                print(f"[SUCCESS] Order ID: {resp.get('orderID')}")
-            else:
-                print(f"[REJECTED] {resp}")
-            self._verify_execution(resp, "market")
-            print(f"   [MATRIX] {(time.time()-t0)*1000:.1f}ms")
+                order_id = None
+                if isinstance(resp, dict):
+                    order_id = resp.get("orderID") or resp.get("order_id") or resp.get("id")
+                print(
+                    f"[SUCCESS] V2 order confirmed! ID: {order_id} | "
+                    f"Exec latency: {exec_latency_ms:.0f}ms"
+                )
+                print("===============================\n")
+                return {
+                    "status": "submitted",
+                    "amount": amount,
+                    "token_id": token_id,
+                    "response": resp,
+                    "exec_latency_ms": exec_latency_ms,
+                    "sdk": config.CLOB_SDK,
+                }
+
+            self._consecutive_failures += 1
+            err = resp.get("errorMsg") if isinstance(resp, dict) else str(resp)
+            print(f"[REJECTED] Exchange Error: {err}")
             print("===============================\n")
+            return {
+                "status": "rejected",
+                "amount": amount,
+                "token_id": token_id,
+                "response": resp,
+            }
+
         except Exception as e:
-            print(f"[ERROR] CTF routing failed: {e}")
-
-    def _verify_execution(self, resp: Optional[dict], order_type: str):
-        start = time.time()
-        time.sleep(0.01)
-        acknowledged = bool(
-            resp
-            and (
-                resp.get("success")
-                or resp.get("orderID")
-                or resp.get("status") in ("resting", "filled", "live", "matched")
-            )
-        )
-        elapsed_ms = (time.time() - start) * 1000
-        if not acknowledged and elapsed_ms > config.EXECUTION_VERIFICATION_MS:
-            print(
-                f"   [DEFENSE] {order_type} not acked in "
-                f"{config.EXECUTION_VERIFICATION_MS}ms — would self-clear"
-            )
-            if resp and resp.get("orderID") and self.client:
-                try:
-                    if hasattr(self.client, "cancel"):
-                        self.client.cancel(resp["orderID"])
-                        print(f"   [CANCEL] {resp['orderID']}")
-                except Exception as e:
-                    print(f"   [CANCEL FAIL] {e}")
-        else:
-            print(f"   [VERIFIED] {order_type} ~{elapsed_ms:.1f}ms")
-
-    def create_limit_order(
-        self, token_id: str, price: float, size: float, side: str = BUY
-    ):
-        """Place limit order. `size` is shares (not USD)."""
-        if not self.client:
-            print("[WARN] No client for limit order")
-            return None
-        try:
-            fee_bps = self._query_live_fee_rate()
-            print(f"   [FEE-AWARE] feeRateBps={fee_bps}")
-
-            price = round(float(price), 2)
-            size = round(float(size), 2)
-            if size <= 0 or price <= 0:
-                print("[WARN] Invalid limit size/price")
-                return None
-
-            if LimitOrderArgs is not None:
-                order_args = LimitOrderArgs(
-                    token_id=token_id, price=price, size=size, side=side
-                )
-                signed = self.client.create_limit_order(order_args)
-            elif OrderArgs is not None:
-                order_args = OrderArgs(
-                    token_id=token_id, price=price, size=size, side=side
-                )
-                signed = self.client.create_order(order_args)
-            else:
-                print("[WARN] No limit order types in py-clob-client")
-                return None
-
-            order_type = OrderType.GTC if OrderType is not None else "GTC"
-            resp = self.client.post_order(signed, order_type)
-            if resp and resp.get("success"):
-                print(f"[LIMIT SUCCESS] {resp.get('orderID')} @ {price}")
-            else:
-                print(f"[LIMIT REJECTED] {resp}")
-            return resp
-        except Exception as e:
-            print(f"[ERROR] Limit order failed: {e}")
-            return None
-
-    def _execute_arb_both(self, analysis: dict, event_title: str):
-        """Live multi-leg: market-buy YES and NO with equal face notionals."""
-        yes_token = analysis.get("yes_token_id")
-        no_token = analysis.get("no_token_id")
-        yes_p = float(analysis.get("yes_price") or 0)
-        no_p = float(analysis.get("no_price") or 0)
-        if not yes_token or not no_token or yes_p <= 0 or no_p <= 0:
-            print("[ARB] Missing tokens/prices — skip")
-            return
-
-        amount = self._size_usd(analysis)
-        if amount < 2.0:
-            print(f"[ARB] Size ${amount:.2f} too small for two legs")
-            return
-
-        pair = yes_p + no_p
-        shares = amount / pair
-        notional_yes = shares * yes_p
-        notional_no = shares * no_p
-
-        print("\n===============================")
-        print("   EXECUTING MULTI-LEG ARB")
-        print("===============================")
-        print(f"Event: {event_title}")
-        print(f"YES ${notional_yes:.2f} @ {yes_p:.3f} | NO ${notional_no:.2f} @ {no_p:.3f}")
-        print(f"Pair cost={pair:.4f} lock={1-pair:.4f}")
-
-        if str(self.mode).lower() != "auto":
-            print(f"[INFO] Mode={self.mode} — arb not sent")
-            return
-        if not self.client or MarketOrderArgs is None:
-            print("[WARN] ClobClient offline — arb simulation only")
-            return
-
-        try:
-            self._cryptographic_nonce_pacing()
-            for label, token, notion in (
-                ("YES", yes_token, notional_yes),
-                ("NO", no_token, notional_no),
-            ):
-                args = MarketOrderArgs(
-                    token_id=str(token), amount=float(notion), side=BUY
-                )
-                signed = self.client.create_market_order(args)
-                resp = self.client.post_order(signed, OrderType.FOK)
-                print(f"   [{label}] {resp}")
-                self._verify_execution(resp, f"arb_{label.lower()}")
-            print("===============================\n")
-        except Exception as e:
-            print(f"[ERROR] Multi-leg arb failed: {e}")
-
-    def filter_phantom_liquidity(self, counter_party_stats: dict) -> bool:
-        fill_ratio = float(counter_party_stats.get("fill_ratio", 1.0) or 1.0)
-        if fill_ratio < config.FILL_TO_CANCEL_RATIO_THRESHOLD:
-            print(
-                f"   [DEFENSE] Phantom liquidity fill_ratio={fill_ratio:.3f} — filter"
-            )
-            return False
-        return True
+            self._consecutive_failures += 1
+            print(f"[ERROR] CLOB V2 routing failed: {e}")
+            return {
+                "status": "error",
+                "amount": amount,
+                "token_id": token_id,
+                "reason": str(e),
+            }

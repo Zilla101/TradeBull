@@ -217,7 +217,7 @@ class _QuoteChip extends StatelessWidget {
         children: [
           Text(quote.symbol, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
           const SizedBox(height: 4),
-          Text('\$${quote.price >= 1000 ? (quote.price / 1000).toStringAsFixed(1) + 'K' : quote.price.toStringAsFixed(2)}',
+          Text('\$${quote.price >= 1000 ? '${(quote.price / 1000).toStringAsFixed(1)}K' : quote.price.toStringAsFixed(2)}',
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
           const SizedBox(height: 2),
           Text(

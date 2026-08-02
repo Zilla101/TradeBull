@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'dart:ui';
-import 'app_colors.dart';
 
 class AppTheme {
   static const Color primary = Color(0xFF00FFFF); // Neon Cyan

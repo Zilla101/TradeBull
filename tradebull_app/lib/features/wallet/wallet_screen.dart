@@ -152,7 +152,7 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
                   onSetPrimary: () => ref.read(walletListProvider.notifier).setPrimary(w.id),
                   onRemove: () => _confirmRemove(w),
                 ),
-              )).toList(),
+              )),
 
               const SizedBox(height: 24),
               // AI permissions info

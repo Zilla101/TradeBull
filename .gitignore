@@ -1,21 +1,46 @@
-# Environments
+# Environments / secrets
 .env
 .env.local
+.env.*
+!.env.template
+!.env.example
 .venv
 venv/
 env/
+tradebull_bot/venv/
+tradebull_bot/.openclaw_local/
 
 # Python
 __pycache__/
 *.py[cod]
 *$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
 
-# Debug/Temp
-debug_deps.py
+# Shadow / runtime data (regenerate locally)
+tradebull_bot/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Logs / temp
 *.log
 tmp/
+openclaw_debug.log
+tradebull_bot/openclaw_debug.log
 
-# IDEs
+# Dashboard runtime cache
+tradebull_bot/dashboard/data.json
+
+# IDEs / OS
 .vscode/
 .idea/
 .DS_Store
+Thumbs.db
+
+# Flutter
+tradebull_app/.dart_tool/
+tradebull_app/build/
+tradebull_app/.flutter-plugins-dependencies

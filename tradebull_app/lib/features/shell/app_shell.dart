@@ -64,14 +64,14 @@ class AppShell extends ConsumerWidget {
               data: NavigationBarThemeData(
                 backgroundColor: isDark ? AppTheme.darkSurface : Colors.white, // Use dynamic background
                 indicatorColor: AppTheme.primary.withOpacity(0.15),
-                labelTextStyle: MaterialStateProperty.resolveWith((states) {
-                  if (states.contains(MaterialState.selected)) {
+                labelTextStyle: WidgetStateProperty.resolveWith((states) {
+                  if (states.contains(WidgetState.selected)) {
                     return const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppTheme.primary, letterSpacing: 1);
                   }
                   return const TextStyle(fontSize: 11, fontWeight: FontWeight.normal, color: Colors.grey, letterSpacing: 1);
                 }),
-                iconTheme: MaterialStateProperty.resolveWith((states) {
-                  if (states.contains(MaterialState.selected)) {
+                iconTheme: WidgetStateProperty.resolveWith((states) {
+                  if (states.contains(WidgetState.selected)) {
                     return const IconThemeData(color: AppTheme.primary);
                   }
                   return const IconThemeData(color: Colors.grey);

@@ -1,7 +1,37 @@
+# ── Core ─────────────────────────────────────────────────────────────────────
 requests==2.31.0
 python-dotenv==1.0.1
+
+# ── AI Engine ────────────────────────────────────────────────────────────────
+# openai==1.12.0  # removed: using OpenClaw gateway only
+
+# ── Polymarket / Web3 (CLOB V2 — V1 py-clob-client no longer works on prod) ──
 web3==6.11.0
+py-clob-client-v2==1.1.0
+websockets>=12.0
+
+# ── Alerting ────────────────────────────────────────────────────────────────
 python-telegram-bot==21.0.1
-py-clob-client==0.34.6
-google-genai>=1.0.0
+
+# ── Sprint 1: Real data + macro RSS feed ────────────────────────────────────
 feedparser==6.0.11
+
+# ── Sprint 4: Live dashboard server (optional — required for WebSocket mode) ─
+# flask>=3.0.0
+# flask-socketio>=5.3.6
+# watchdog>=4.0.0
+
+# ── Sprint 5: Firebase persistence (optional) ────────────────────────────────
+# pyrebase4>=4.7.1
+
+# ── Sprint 6: Testing + code quality ────────────────────────────────────────
+pytest>=8.0.0
+
+# Live dashboard server
+flask>=2.2.0
+flask-socketio>=5.3.2
+eventlet>=0.33.0
+ccxt>=4.0.0
+apscheduler>=3.9.1
+firebase-admin>=6.0.0
+google-cloud-firestore>=2.26.0
