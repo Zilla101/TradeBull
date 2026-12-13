@@ -1,0 +1,25 @@
+; TradeBull Scalper - XAUUSD preset (Tester: Every tick based on real ticks, M1)
+; Dry-run by default. NOTE: points are broker _Point units.
+; 2-digit XAUUSD (point=0.01): spread cap 35=$0.35, TP 300=$3.00, SL 250=$2.50
+; 3-digit XAUUSD (point=0.001): divide spread/TP/SL by 10 before live use.
+InpTradeMode=0
+InpMagicBase=20261211
+InpRiskPercent=0.5
+InpFixedLot=0.0
+InpMaxSpreadPoints=35
+InpMaxPositions=1
+InpMaxHoldSec=900
+InpCooldownSec=30
+InpDeviationPoints=20
+InpFastEMA=9
+InpSlowEMA=21
+InpRSIPeriod=7
+InpRSIBuyMin=55.0
+InpRSISellMax=45.0
+InpRequireCross=true
+InpTPPointsBTC=3000
+InpSLPointsBTC=2500
+InpTPPointsXAU=300
+InpSLPointsXAU=250
+InpTrailStart=0
+InpTrailStep=0

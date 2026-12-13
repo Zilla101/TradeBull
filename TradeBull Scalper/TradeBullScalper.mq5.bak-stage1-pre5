@@ -1,0 +1,311 @@
+//+------------------------------------------------------------------+
+//| TradeBullScalper.mq5                                             |
+//| Low-latency MQL5 scalper — BTCUSD / XAUUSD only. Tick-driven.    |
+//| Default: DRY RUN (no orders). Demo/Tester first.                 |
+//+------------------------------------------------------------------+
+#property copyright "TradeBull"
+#property version   "1.00"
+#property strict
+
+#include <Trade\Trade.mqh>
+#include <Trade\PositionInfo.mqh>
+
+CTrade        trade;
+CPositionInfo pos;
+
+enum ENUM_TRADE_MODE { MODE_DRYRUN=0, MODE_LIVE=1 };
+//+------------------------------------------------------------------+
+//| Inputs                                                           |
+//+------------------------------------------------------------------+
+input group "=== General ==="
+input ENUM_TRADE_MODE InpTradeMode   = MODE_DRYRUN; // Trade mode (DryRun = log only)
+input long            InpMagicBase   = 20261211;    // Magic base (symbol code appended)
+input double          InpRiskPercent = 0.5;         // Risk % per trade
+input double          InpFixedLot    = 0.0;         // Fixed lot (0 = use risk %)
+input int             InpMaxSpreadPoints = 300;     // Max spread (points); 0 = auto per symbol
+input int             InpMaxPositions    = 1;       // Max open positions for this symbol
+input int             InpMaxHoldSec      = 900;     // Max hold seconds (0 = off)
+input int             InpCooldownSec     = 30;      // Cooldown after close (s)
+input ulong           InpDeviationPoints = 20;      // Max deviation (points)
+
+//+------------------------------------------------------------------+
+input group "=== Signal (M1) ==="
+input int    InpFastEMA   = 9;
+input int    InpSlowEMA   = 21;
+input int    InpRSIPeriod = 7;
+input double InpRSIBuyMin = 55.0;   // RSI must be above this for longs
+input double InpRSISellMax= 45.0;   // RSI must be below this for shorts
+input bool   InpRequireCross = true; // Require fresh EMA cross (not already crossed)
+
+//+------------------------------------------------------------------+
+input group "=== Exits (points, converted per symbol _Point) ==="
+input int  InpTPPointsBTC = 3000;   // BTCUSD take-profit      (e.g. 30.00 at 2-digit)
+input int  InpSLPointsBTC = 2500;   // BTCUSD stop-loss
+input int  InpTPPointsXAU = 300;    // XAUUSD take-profit      (e.g. 3.00 at 2-digit)
+input int  InpSLPointsXAU = 250;    // XAUUSD stop-loss
+input int  InpTrailStart  = 0;      // Trailing start points (0 = off)
+input int  InpTrailStep   = 0;      // Trailing step points
+
+//+------------------------------------------------------------------+
+//| Globals                                                          |
+//+------------------------------------------------------------------+
+int      hFastEMA = INVALID_HANDLE;
+int      hSlowEMA = INVALID_HANDLE;
+int      hRSI     = INVALID_HANDLE;
+long     g_magic  = 0;
+bool     g_isBTC  = false;
+datetime g_lastBarTime = 0;
+datetime g_lastCloseTime = 0;
+double   g_fastPrev = 0, g_slowPrev = 0; // previous closed-bar values (cross detect)
+bool     g_havePrev = false;
+double   g_fastNow = 0, g_slowNow = 0, g_rsiNow = 50;
+
+//+------------------------------------------------------------------+
+//| Symbol allow-list: BTCUSD / XAUUSD only (suffix tolerant)        |
+//+------------------------------------------------------------------+
+bool IsAllowedSymbol(const string sym, bool &isBTC)
+  {
+   string s = sym;
+   StringToUpper(s);
+   // Strip common broker suffixes: BTCUSDm, BTCUSD.a, XAUUSD-ECN, XAUUSD.raw
+   int n = StringLen(s);
+   int cut = n;
+   for(int i=0;i<n;i++)
+     {
+      ushort c = StringGetCharacter(s,i);
+      if(c=='.' || c=='-' || c=='_') { cut=i; break; }
+     }
+   string base = StringSubstr(s,0,cut);
+   // Trim trailing single-letter suffixes (m, pro, ecn...) handled loosely:
+   if(StringFind(base,"BTCUSD")==0) { isBTC=true;  return true; }
+   if(StringFind(base,"XAUUSD")==0) { isBTC=false; return true; }
+   // Some brokers name gold "GOLD" — intentionally NOT allowed; rename/map in MT5 if needed.
+   return false;
+  }
+
+long SymbolMagic(const bool isBTC)
+  {
+   return InpMagicBase * 10 + (isBTC ? 1 : 2);
+  }
+
+int TPPoints()  { return g_isBTC ? InpTPPointsBTC  : InpTPPointsXAU; }
+int SLPoints()  { return g_isBTC ? InpSLPointsBTC  : InpSLPointsXAU; }
+int MaxSpread() { return InpMaxSpreadPoints>0 ? InpMaxSpreadPoints : (g_isBTC?5000:500); }
+
+//+------------------------------------------------------------------+
+//| Init                                                             |
+//+------------------------------------------------------------------+
+int OnInit()
+  {
+   if(!IsAllowedSymbol(_Symbol,g_isBTC))
+     {
+      Print("TradeBullScalper: rejected symbol ",_Symbol," — BTCUSD/XAUUSD only.");
+      return INIT_FAILED;
+     }
+   g_magic = SymbolMagic(g_isBTC);
+
+   hFastEMA = iMA(_Symbol,PERIOD_M1,InpFastEMA,0,MODE_EMA,PRICE_CLOSE);
+   hSlowEMA = iMA(_Symbol,PERIOD_M1,InpSlowEMA,0,MODE_EMA,PRICE_CLOSE);
+   hRSI     = iRSI(_Symbol,PERIOD_M1,InpRSIPeriod,PRICE_CLOSE);
+   if(hFastEMA==INVALID_HANDLE || hSlowEMA==INVALID_HANDLE || hRSI==INVALID_HANDLE)
+     {
+      Print("Indicator handle creation failed: ",GetLastError());
+      return INIT_FAILED;
+     }
+
+   trade.SetExpertMagicNumber(g_magic);
+   trade.SetDeviationInPoints(InpDeviationPoints);
+   trade.SetTypeFillingBySymbol(_Symbol);
+
+   if(MQLInfoInteger(MQL_TRADE_ALLOWED)==0)
+      Print("WARNING: Algo Trading disabled in terminal — EA will not send orders.");
+   PrintFormat("TradeBullScalper ready: %s | BTC=%s | magic=%lld | mode=%s",
+               _Symbol,(g_isBTC?"yes":"no"),g_magic,
+               (InpTradeMode==MODE_DRYRUN?"DRYRUN":"LIVE"));
+   return INIT_SUCCEEDED;
+  }
+
+void OnDeinit(const int reason)
+  {
+   if(hFastEMA!=INVALID_HANDLE) IndicatorRelease(hFastEMA);
+   if(hSlowEMA!=INVALID_HANDLE) IndicatorRelease(hSlowEMA);
+   if(hRSI!=INVALID_HANDLE)     IndicatorRelease(hRSI);
+  }
+
+//+------------------------------------------------------------------+
+//| Refresh cached indicator values — call ONLY on new M1 bar        |
+//+------------------------------------------------------------------+
+bool RefreshIndicators()
+  {
+   double fastArr[],slowArr[],rsiArr[];
+   if(CopyBuffer(hFastEMA,0,1,2,fastArr)<2) return false; // closed bars 1,2
+   if(CopyBuffer(hSlowEMA,0,1,2,slowArr)<2) return false;
+   if(CopyBuffer(hRSI,0,1,1,rsiArr)<1)      return false;
+   ArraySetAsSeries(fastArr,true);
+   ArraySetAsSeries(slowArr,true);
+   g_fastPrev = g_slowPrev = 0;
+   if(g_havePrev) { /* prev set below before overwrite */ }
+   double f1=fastArr[0], s1=slowArr[0], f2=fastArr[1], s2=slowArr[1];
+   g_fastNow=f1; g_slowNow=s1; g_rsiNow=rsiArr[0];
+   // store shift-2 as "previous" for next bar cross comparison
+   g_fastPrev=f2; g_slowPrev=s2; g_havePrev=true;
+   return true;
+  }
+
+//+------------------------------------------------------------------+
+//| Position helpers (this symbol + this magic only)                 |
+//+------------------------------------------------------------------+
+int CountMyPositions()
+  {
+   int c=0;
+   for(int i=PositionsTotal()-1;i>=0;i--)
+     {
+      if(pos.SelectByIndex(i) && pos.Symbol()==_Symbol && pos.Magic()==g_magic) c++;
+     }
+   return c;
+  }
+
+bool MyPosition(ulong &ticket, ENUM_POSITION_TYPE &type, datetime &openTime, double &vol)
+  {
+   for(int i=PositionsTotal()-1;i>=0;i--)
+     {
+      if(pos.SelectByIndex(i) && pos.Symbol()==_Symbol && pos.Magic()==g_magic)
+        { ticket=pos.Ticket(); type=pos.PositionType(); openTime=pos.Time(); vol=pos.Volume(); return true; }
+     }
+   return false;
+  }
+
+double NormalizeLot(const double lot)
+  {
+   double minL=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MIN);
+   double maxL=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MAX);
+   double stp =SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_STEP);
+   double v = MathFloor(lot/stp)*stp;
+   v = MathMax(minL,MathMin(maxL,v));
+   int d = (stp>=1.0)?0:(stp>=0.1)?1:(stp>=0.01)?2:3;
+   return NormalizeDouble(v,d);
+  }
+
+double CalcLot(const double slPrice, const double entryPrice)
+  {
+   if(InpFixedLot>0) return NormalizeLot(InpFixedLot);
+   double balance = AccountInfoDouble(ACCOUNT_BALANCE);
+   double riskMoney = balance*InpRiskPercent/100.0;
+   double tickVal = SymbolInfoDouble(_Symbol,SYMBOL_TRADE_TICK_VALUE);
+   double tickSize= SymbolInfoDouble(_Symbol,SYMBOL_TRADE_TICK_SIZE);
+   if(tickVal<=0 || tickSize<=0) return NormalizeLot(SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MIN));
+   double lossPerLot = MathAbs(entryPrice-slPrice)/tickSize*tickVal;
+   if(lossPerLot<=0) return NormalizeLot(SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MIN));
+   return NormalizeLot(riskMoney/lossPerLot);
+  }
+
+//+------------------------------------------------------------------+
+//| Order send (or dry-run log)                                      |
+//+------------------------------------------------------------------+
+bool OpenTrade(const ENUM_ORDER_TYPE type)
+  {
+   MqlTick t; if(!SymbolInfoTick(_Symbol,t)) return false;
+   bool isBuy = (type==ORDER_TYPE_BUY);
+   double entry = isBuy ? t.ask : t.bid;
+   double tpPts = TPPoints()*_Point, slPts = SLPoints()*_Point;
+   double sl = isBuy ? entry-slPts : entry+slPts;
+   double tp = isBuy ? entry+tpPts : entry-tpPts;
+   int digits=(int)SymbolInfoInteger(_Symbol,SYMBOL_DIGITS);
+   sl=NormalizeDouble(sl,digits); tp=NormalizeDouble(tp,digits); entry=NormalizeDouble(entry,digits);
+   double lot = CalcLot(sl,entry);
+
+   if(InpTradeMode==MODE_DRYRUN)
+     {
+      PrintFormat("[DRYRUN] %s %s lot=%.2f entry=%.5f sl=%.5f tp=%.5f | fast=%.5f slow=%.5f rsi=%.1f spread=%lld",
+                  _Symbol,(isBuy?"BUY":"SELL"),lot,entry,sl,tp,g_fastNow,g_slowNow,g_rsiNow,
+                  (long)((t.ask-t.bid)/_Point));
+      return true;
+     }
+   bool ok = isBuy ? trade.Buy(lot,_Symbol,entry,sl,tp,"TB-Scalper")
+                   : trade.Sell(lot,_Symbol,entry,sl,tp,"TB-Scalper");
+   if(!ok) Print("Order failed: ",trade.ResultRetcode()," ",trade.ResultRetcodeDescription());
+   else    PrintFormat("Opened %s %s lot=%.2f @%.5f SL=%.5f TP=%.5f",_Symbol,(isBuy?"BUY":"SELL"),lot,entry,sl,tp);
+   return ok;
+  }
+
+//+------------------------------------------------------------------+
+//| Manage open position: trailing + max-hold                        |
+//+------------------------------------------------------------------+
+void ManageOpen()
+  {
+   ulong ticket; ENUM_POSITION_TYPE ptype; datetime openTime; double vol;
+   if(!MyPosition(ticket,ptype,openTime,vol)) return;
+   MqlTick t; if(!SymbolInfoTick(_Symbol,t)) return;
+
+   if(InpMaxHoldSec>0 && (TimeCurrent()-openTime)>=InpMaxHoldSec)
+     {
+      if(InpTradeMode==MODE_DRYRUN) { Print("[DRYRUN] max-hold reached, would close"); }
+      else if(trade.PositionClose(ticket)) { g_lastCloseTime=TimeCurrent(); Print("Max-hold close ",_Symbol); }
+      return;
+     }
+
+   if(InpTrailStart>0 && InpTrailStep>0 && InpTradeMode==MODE_LIVE)
+     {
+      double curSL=pos.StopLoss(), curTP=pos.TakeProfit(), openP=pos.PriceOpen();
+      double trailStart=InpTrailStart*_Point, trailStep=InpTrailStep*_Point;
+      int digits=(int)SymbolInfoInteger(_Symbol,SYMBOL_DIGITS);
+      if(ptype==POSITION_TYPE_BUY && t.bid-openP>=trailStart)
+        {
+         double newSL=NormalizeDouble(t.bid-trailStart,digits);
+         if(curSL==0 || newSL>curSL+trailStep) trade.PositionModify(ticket,newSL,curTP);
+        }
+      else if(ptype==POSITION_TYPE_SELL && openP-t.ask>=trailStart)
+        {
+         double newSL=NormalizeDouble(t.ask+trailStart,digits);
+         if(curSL==0 || newSL<curSL-trailStep) trade.PositionModify(ticket,newSL,curTP);
+        }
+     }
+  }
+
+//+------------------------------------------------------------------+
+//| Main tick handler — no OnTimer, decisions on every tick          |
+//+------------------------------------------------------------------+
+void OnTick()
+  {
+   // 1) New M1 bar? -> refresh cached indicators (cheap, once per bar)
+   datetime barTime = iTime(_Symbol,PERIOD_M1,0);
+   bool newBar = (barTime!=g_lastBarTime);
+   if(newBar)
+     {
+      g_lastBarTime = barTime;
+      if(!RefreshIndicators()) return; // buffers not ready yet
+     }
+
+   // 2) Always manage exits on every tick.
+   ManageOpen();
+
+   // 3) Entry gating
+   if(CountMyPositions()>=InpMaxPositions) return;
+   if(InpCooldownSec>0 && g_lastCloseTime>0 && (TimeCurrent()-g_lastCloseTime)<InpCooldownSec) return;
+
+   MqlTick t; if(!SymbolInfoTick(_Symbol,t)) return;
+   long spreadPts = (long)MathRound((t.ask-t.bid)/_Point);
+   if(spreadPts>MaxSpread()) return;
+
+   // 4) Signal: EMA cross (on closed bars) + RSI filter
+   bool crossUp=false, crossDn=false;
+   if(g_havePrev)
+     {
+      crossUp = (g_fastPrev<=g_slowPrev && g_fastNow>g_slowNow);
+      crossDn = (g_fastPrev>=g_slowPrev && g_fastNow<g_slowNow);
+     }
+   bool trendUp = (g_fastNow>g_slowNow), trendDn = (g_fastNow<g_slowNow);
+
+   if(InpRequireCross)
+     {
+      if(crossUp && g_rsiNow>=InpRSIBuyMin)        OpenTrade(ORDER_TYPE_BUY);
+      else if(crossDn && g_rsiNow<=InpRSISellMax)  OpenTrade(ORDER_TYPE_SELL);
+     }
+   else
+     {
+      // No fresh-cross requirement: fire once per bar after cross (still gated by position/cooldown)
+      if(newBar && trendUp && g_rsiNow>=InpRSIBuyMin)       OpenTrade(ORDER_TYPE_BUY);
+      else if(newBar && trendDn && g_rsiNow<=InpRSISellMax) OpenTrade(ORDER_TYPE_SELL);
+     }
+  }
+//+------------------------------------------------------------------+
