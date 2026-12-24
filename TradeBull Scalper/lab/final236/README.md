@@ -19,6 +19,10 @@ Research only. No MT5 connection, no Algo Trading, no orders. Read `RESULTS.md` 
 
 Tags `fresh09`, `fresh10`, `fresh11` are Exness public 2026 Sep, Oct, Nov archives. Sizes and SHA256 hashes are in `archives236.csv`. Raw tick zips and `.npz` caches in `lab/hold230` are excluded from Git.
 
+## Large files not stored in Git
+
+Raw tick data, `.npz` caches, ledgers, per-return CSVs, replay HTML and `entry_experiments.csv` (103 KB detail table) are rebuilt by the scripts below. The eight summary result tables are in Git, including `comparison236.csv`.
+
 ## Rebuild commands
 
 Run from `TradeBull Scalper/lab` with Python (NumPy, pandas) and Node.js. Use a virtual environment.
