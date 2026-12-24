@@ -1,0 +1,10 @@
+{
+  "tag": "fresh255",
+  "symbol": "BTCUSDm",
+  "first": 1798030800,
+  "stop": 1798046100,
+  "granularity": 60,
+  "ticks": 45546,
+  "minutes": 255,
+  "records": 2
+}

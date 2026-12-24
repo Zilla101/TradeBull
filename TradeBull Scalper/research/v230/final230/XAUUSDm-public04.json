@@ -1,0 +1,10 @@
+{
+  "tag": "public04",
+  "symbol": "XAUUSDm",
+  "first": 1775606400,
+  "stop": 1777593600,
+  "granularity": 60,
+  "ticks": 4935653,
+  "minutes": 23405,
+  "records": 2655
+}

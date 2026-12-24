@@ -1,0 +1,10 @@
+{
+  "tag": "public04",
+  "symbol": "BTCUSDm",
+  "first": 1775606400,
+  "stop": 1777593600,
+  "granularity": 60,
+  "ticks": 1686542,
+  "minutes": 33110,
+  "records": 5588
+}

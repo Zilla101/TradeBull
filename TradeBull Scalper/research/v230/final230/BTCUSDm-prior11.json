@@ -1,0 +1,10 @@
+{
+  "tag": "prior11",
+  "symbol": "BTCUSDm",
+  "first": 1762560000,
+  "stop": 1764547200,
+  "granularity": 60,
+  "ticks": 2540871,
+  "minutes": 32773,
+  "records": 5123
+}

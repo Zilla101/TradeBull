@@ -1,0 +1,10 @@
+{
+  "tag": "fresh255",
+  "symbol": "XAUUSDm",
+  "first": 1798030800,
+  "stop": 1798046100,
+  "granularity": 60,
+  "ticks": 76539,
+  "minutes": 255,
+  "records": 28
+}

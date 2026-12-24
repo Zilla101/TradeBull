@@ -1,0 +1,57 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>TradeBull | Trade replay</title>
+<style>
+body{margin:5vh auto;width:min(94%,1040px);font:16px/1.55 system-ui;background:#09121d;color:#e5eefc}header,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}b{color:#65e0c0}article{background:#111f30;padding:3%;border:1px solid #26394d;border-radius:18px;margin:22px 0}button,select{font:inherit;color:inherit;background:#203349;padding:8px;border-radius:7px;border:0;max-width:100%}button{cursor:pointer}#play{background:#65e0c0;color:#051520;width:90px}svg,input{width:100%;accent-color:#65e0c0}small,p{color:#a7bbce}h2{margin:10px 0}#trade{flex:1}strong{font-size:24px}svg{font:15px monospace}</style>
+<header><b>TRADEBULL　/　2.34</b><small>SAMPLEHERE　 ·　 OFFLINE REPLAY　 ·　 0.01 LOT</small></header>
+<article><nav><select id=sym aria-label=Market><option value="">Both markets</option><option>BTCUSD</option><option>XAUUSD</option></select><select id=reason aria-label=Exit><option value="">All exits</option><option>SL</option><option>TP</option><option>time</option></select><button id=prev aria-label=Previous>←</button><select id=trade aria-label=Trade></select><button id=next aria-label=Next>→</button></nav>
+<header><h2 id=title></h2><strong id=net></strong></header><small id=info></small>
+<details open><summary style="cursor:pointer;color:#a7bbce">Before entry · 21 completed one-minute candles</summary><svg id="before" viewBox="0 0 940 170" aria-label="Entry setup"></svg><small id="why"></small></details><hr style="border:1px solid #24384b"><svg viewBox="0 0 940 380" id=chart role=img aria-label="Executable quote, entry, stop and target"></svg>
+<input type=range min=0 id=seek aria-label="Elapsed milliseconds"><nav><button id=play>Play</button><select id=speed aria-label=Speed><option>1</option><option>5</option><option selected>20</option><option>60</option></select>×　<span id=clock></span></nav></article>
+<b>Reading the trade</b><p>Blue follows the price available to close the position. The gap from entry starts with the spread. Orange shows the stop, which can move past entry and lock in a gain. Green marks take profit. Each replay ends at the simulated fill or timeout. Quotes are sampled about once per second with stop changes retained. The simulation evaluated each tick.</p>
+<p>Exness historical quotes · UTC · Estimated USD after spread and a ten-point allowance. Activity compares quote count with the previous 20 minutes. No connection to MT5 or your account.</p>
+<script>
+const data=DATAHERE,$=id=>document.getElementById(id),date=t=>new Date(t).toISOString().slice(0,19).replace('T',' '),money=n=>(n<0?'−$':'$')+Math.abs(n).toFixed(2)
+let a,x,dur,timer,last
+function filter(){
+ a=data.filter(q=>q.symbol.startsWith($('sym').value)&&(!$('reason').value||q.exit==$('reason').value))
+ $('trade').innerHTML=a.map((q,i)=>'<option value="'+i+'">'+(i+1)+' / '+a.length+' · '+date(q.start)+' · '+q.symbol+'</option>').join('')
+ choose(0)
+}
+function pause(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function choose(i){
+ pause();x=a[(i+a.length)%a.length];$('title').textContent=x?x.symbol+'  '+(x.side==1?'BUY':'SELL')+'  /  '+x.setup:'No trades in this selection'
+ for(let k of ['chart','clock','net','info','before','why'])$(k).textContent=''
+ if(!x)return
+ $('trade').value=(i+a.length)%a.length
+ dur=x.path.at(-1)[0];$('seek').max=dur
+ $('info').textContent='Activity '+x.activity+'×　 ATR '+x.atr+'　 '+(x.symbol[0]=='B'?'Reclaimed level ':'EMA ')+x.level.toFixed(3)
+ let prices=[x.level,...x.bars.flat()],low=Math.min(...prices),high=Math.max(...prices),y=p=>150-132*(p-low)/(high-low),lev=y(x.level)
+ let bars='<rect x="734" width="36" height="165" fill="#283c50"/>'
+ x.bars.forEach(([o,h,l,c],i)=>{
+  let xx=32+36*i,col=c>=o?'#65e0c0':'#ff9079'
+  bars+='<path stroke="'+col+'" stroke-width="2" d="M'+xx+' '+y(h)+'V'+y(l)+'"/><rect fill="'+col+'" x="'+(xx-10)+'" y="'+Math.min(y(o),y(c))+'" width="20" height="'+Math.max(1,Math.abs(y(c)-y(o)))+'"/>'
+ })
+ $('before').innerHTML=bars+'<path stroke="#ffda80" stroke-dasharray="5 4" d="M10 '+lev+'H775"/><text x="782" y="'+(lev+5)+'" fill="#ffda80">'+x.level.toFixed(3)+'</text>'
+ $('why').textContent=x.symbol[0]=='B'?'The highlighted candle crossed the prior range boundary and closed back inside.':'The highlighted candle touched the EMA and closed back in the trend direction. The gold line marks the final EMA value.'
+ draw(dur)
+}
+function draw(t){
+ if(!x)return
+ $('seek').value=t
+ let p=x.path.filter(q=>q[0]<=t),[age,v,sl]=p.at(-1),btc=x.symbol[0]=='B',net=t>=dur?x.cents/100:(v-x.entry)*x.side*(btc?.01:1)-(btc?.001:.01)
+ $('clock').textContent=date(x.start+t)+' UTC　+'+(t/1000).toFixed(1)+'s'
+ $('net').textContent=(t>=dur?x.exit:'Open')+'　'+money(net);$('net').style.color=net>=0?'#65e0c0':'#ff997f'
+ let vals=[x.entry,x.tp,x.sl,...p.map(q=>q[1])],lo=Math.min(...vals),hi=Math.max(...vals),Y=v=>340-306*(v-lo)/(hi-lo),X=t=>15+745*t/Math.max(1,dur),h=''
+ for(let i=0;i<=5;i++)h+='<path stroke="#293e54" d="M'+X(dur*i/5)+' 12v340"/><text fill="#a7bbce" x="'+X(dur*i/5)+'" y="375">'+Math.round(dur*i/5000)+'s</text>'
+ let labels=[['Entry',x.entry,'#c8d2e5'],['TP',x.tp,'#65e0c0'],['SL',sl,'#ffa669'],['Price',v,'#76baff']].sort((a,b)=>b[1]-a[1]),y=0
+ labels.forEach(([n,v,c],i)=>{y=Math.min(354-(3-i)*23,Math.max(y+23,Y(v)));h+='<path stroke="'+c+'" stroke-dasharray="4 6" d="M'+(i>=0&&['SL','Price'].includes(n)?X(age):15)+' '+Y(v)+'H770L783 '+y+'"/><text fill="'+c+'" x="788" y="'+(y+5)+'">'+n+' '+v.toFixed(btc?2:3)+'</text>'})
+ for(let j of [2,1])h+='<path stroke="'+(j==1?'#76baff':'#ffa669')+'" stroke-width="2.5" fill="none" d="M'+p.map(([t,v,s],i)=>i?(j==2?'H'+X(t)+'V'+Y(s):'L'+X(t)+' '+Y(v)):'15 '+Y(j==1?v:s)).join(' ')+'"/>'
+ $('chart').innerHTML=h+'<circle fill="#76baff" cx="'+X(age)+'" cy="'+Y(v)+'" r="5"/>'
+}
+$('play').onclick=()=>{if(!x||timer)return pause();if(+$('seek').value>=dur)draw(0);last=performance.now();$('play').textContent='Pause';timer=setInterval(()=>{let now=performance.now(),t=Math.min(dur,Math.round(+$('seek').value+(now-last)*$('speed').value));last=now;draw(t);if(t>=dur)pause()},40)}
+$('seek').oninput=()=>{pause();draw(+$('seek').value)}
+$('sym').onchange=$('reason').onchange=filter
+$('trade').onchange=()=>choose(+$('trade').value)
+$('next').onclick=()=>choose(+$('trade').value+1)
+$('prev').onclick=()=>choose(+$('trade').value-1)
+filter()
+</script>

@@ -1,0 +1,10 @@
+{
+  "tag": "sep1",
+  "symbol": "BTCUSDm",
+  "first": 1788739200,
+  "stop": 1789344000,
+  "granularity": 900,
+  "ticks": 761430,
+  "minutes": 10043,
+  "records": 1970
+}

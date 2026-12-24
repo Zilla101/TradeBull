@@ -1,0 +1,10 @@
+{
+  "tag": "prior10",
+  "symbol": "XAUUSDm",
+  "first": 1759881600,
+  "stop": 1761955200,
+  "granularity": 60,
+  "ticks": 10818686,
+  "minutes": 24641,
+  "records": 3370
+}

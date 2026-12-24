@@ -1,0 +1,28 @@
+[
+  {
+    "scope": "BTCUSDm",
+    "decision": "HOLD",
+    "reasons": [
+      "first sample did not make money",
+      "first sample failed without best day",
+      "confirm sample did not make money",
+      "confirm sample failed without best day",
+      "all sample did not make money",
+      "all sample failed without best day",
+      "day resampling includes losses",
+      "loss at 250 ms",
+      "loss at 1000 ms"
+    ]
+  },
+  {
+    "scope": "XAUUSDm",
+    "decision": "HOLD",
+    "reasons": [
+      "confirm sample did not make money",
+      "confirm sample failed without best day",
+      "day resampling includes losses",
+      "unresolved outcomes at 250 ms",
+      "unresolved outcomes at 1000 ms"
+    ]
+  }
+]

@@ -1,0 +1,5 @@
+Continue TradeBull v2.36 from https://github.com/Zilla101/TradeBull on main. Read HANDOVER.md and TradeBull Scalper/lab/RESULTS.md first. Verify the baseline with python "TradeBull Scalper/lab/verify_handover.py". Report any mismatch before changing anything.
+
+Stay in Phase 1, offline only, BTCUSDm and XAUUSDm. Leave MT5, Algo Trading, accounts and the order-capable v2.27 EA untouched. Create a separate v2.36 branch and lab/final236. Keep v2.30 gold as the control. Test whether v2.35 BTC adds after-cost value versus gold alone, including an option to skip BTC. The pairing made $3.92 on 33 confirmation trades but lost $0.87 excluding the best day. BTC detracted in all three comparisons.
+
+Follow the experiment and data rules in HANDOVER.md. Freeze the design before scoring genuinely unused data. Compare against v2.30, v2.34, v2.35, the fixed pairing and gold only. Deliver reproducible code, per-market results, cost and drawdown stress checks, verified ledgers and interactive replays. Give progress updates and flag limitations. Do not deploy or increase exposure.

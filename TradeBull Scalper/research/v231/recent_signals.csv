@@ -1,0 +1,9 @@
+window,version,symbol,raw,pass,invalid,cost,drift,room
+fresh255,230,BTCUSDm,0,0,0,0,0,0
+fresh255,230,XAUUSDm,2,0,0,0,0,2
+fresh255,231,BTCUSDm,5,2,0,3,0,0
+fresh255,231,XAUUSDm,4,3,0,0,0,1
+fresh255,momentum,BTCUSDm,4,2,0,2,0,0
+fresh255,momentum,XAUUSDm,1,0,0,0,0,1
+fresh255,reversion,BTCUSDm,1,0,0,1,0,0
+fresh255,reversion,XAUUSDm,3,3,0,0,0,0

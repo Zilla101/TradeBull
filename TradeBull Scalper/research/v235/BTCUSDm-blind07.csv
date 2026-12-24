@@ -1,0 +1,3 @@
+version,start,symbol,setup,tick,side,gate,mode,exit,pnl,reason,mfe,mae,spread,entry,sl,tp,trail
+235,1720429325762,BTCUSDm,continuation,94423,1,pass,normal,1720429346470,1.8,TP,1.8,-0.2606,0.23270000000004076,57926.19,57816.19,58106.19,1
+235,1722004805564,BTCUSDm,continuation,3613643,-1,pass,normal,1722004837556,-1.1156,SL,0.0,-1.1156,0.25009999999994764,66990.67,67100.67,66810.67,1

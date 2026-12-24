@@ -1,0 +1,1 @@
+Before testing Q4 2025 gold. Same monthly rules and 15-minute entry cutoff. Compare 2.30 to the prior-break guard, using only up to 3000 minutes of past M1 quotes. Block new gold trades within 960 seconds of the last observed break over 30 minutes, at the same time of day. Count unresolved observations. No change to BTC.

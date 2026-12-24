@@ -1,0 +1,209 @@
+path,lines,hash,mt5References,entryReferences,exitReferences,riskReferences,mockReferences,parse
+TradeBull Scalper/.phase1_patch.py,243,f4a6261e035a8f6de427d21db413edba02083587daa695cd29bb5a4ec66df4cf,3,2,1,30,0,ok
+TradeBull Scalper/backups/TradeBullScalper.pre-Phase1-20261212-210142.mq5,468,431661b3e6ce08a5f7c79b081cbd2f5807edb14be4e344ea52e689601e9acf97,5,1,4,18,0,text
+TradeBull Scalper/BTCUSD.demo.set,58,b11abb5d013b68f35fd37445fb1a4c085735d09ee6b9098368da9c3a27ed63c4,0,0,0,1,0,text
+TradeBull Scalper/BTCUSD.set,58,3b38c3bd09b6c5af11d98074e62a01823f62905c341820ea86db481eaddec503,0,0,0,1,0,text
+TradeBull Scalper/BTCUSDm.forward.demo.set,66,71767f051d3a1ebeee81b762a65a101608c5d55b1301b11156e460810b6efea8,0,0,0,1,0,text
+TradeBull Scalper/BTCUSDm.forward.dry.set,66,b1ee08a088507da87f5e0e4f9539c96a3103c6e03fb6ca39686273470622d216,0,0,0,1,0,text
+TradeBull Scalper/forward-tests/connect.py,14,3e34930d5a84c1457b606fd2ea8c19f9e9b60bc59b1e3710ed68c612056f91f9,2,0,0,0,0,ok
+TradeBull Scalper/forward-tests/monitor.py,107,53b8d1b997fb55ad0cbfd99002d4cc64f224b7de172bfba97c96f074fc572d03,1,0,0,0,0,ok
+TradeBull Scalper/forward-tests/recovery.py,14,9b17b9785696298fd68d31b4cc2cf22b4058d3e9d4381e06fbeb7c5d7045d3a8,0,0,0,0,0,ok
+TradeBull Scalper/forward-tests/test_recovery.py,23,8f9b006f4199f15e72b47eaedb178b4d6c8474aa5a2a1f4fe453fc217bb8a4f4,0,0,0,0,0,ok
+TradeBull Scalper/phase1.test.cjs,193,5edf931f145b807105023a0bd68d6f678bff71dbcc4dcf8bf8e8f4c4fd6cec74,4,14,2,13,3,text
+TradeBull Scalper/research/v228/final228/BTCUSDm.forward.demo.set,68,648108f20ceb357cf2d56a6a3ef7152e95def16b4e6514293861bb6bb23477e1,0,0,0,1,0,text
+TradeBull Scalper/research/v228/final228/BTCUSDm.forward.dry.set,68,eeaacb03d5c2d82df62e60c3769f3ee1cf439c47586b078af47e58488daa510a,0,0,0,1,0,text
+TradeBull Scalper/research/v228/final228/classify.cjs,13,0f842476bf0ffa84cb34db4b1244d9056dc53c20a2e28f4d1fab80324e72ab61,1,1,0,0,0,text
+TradeBull Scalper/research/v228/final228/compare228.py,148,93ae23bd1d510fa93fdf5db276f4317e71361f151b7dd4f073ec9ebd5d1e219d,2,0,0,3,0,ok
+TradeBull Scalper/research/v228/final228/markout.py,162,fbf0088f3369abf36a3628a65c9e00bbc15a04bb001617d5bb0f408c7d60e356,2,0,0,3,0,ok
+TradeBull Scalper/research/v228/final228/phase1.test.cjs,225,ea1d25f29149ec515439649e6a84f395c7563755bdf2dbd1cf7c9a84041b24ca,4,19,2,13,3,text
+TradeBull Scalper/research/v228/final228/replay.py,127,0a774a0ba380c4235e2663cff23513e52264052bf37b6b1a25dab1d9edc7d59f,0,0,0,4,0,ok
+TradeBull Scalper/research/v228/final228/report.py,18,c3d5fcfd374b8f230f3ede981f33e2741af51b13331444d50ce6e2e5f45ea350,0,0,0,0,0,ok
+TradeBull Scalper/research/v228/final228/TradeBullScalper.mq5,1012,2af654d3ba8125254392491034bee83faf8941775ef628e72fe47bb96d0ad364,7,12,8,28,0,text
+TradeBull Scalper/research/v228/final228/XAUUSDm.forward.demo.set,68,5b154fedb38980a8eb5f1946b9c62a707ef77eb4c41c98aca1322ba69a76e6f7,0,0,0,1,0,text
+TradeBull Scalper/research/v228/final228/XAUUSDm.forward.dry.set,68,d35a166cd460e0acc8064c332e5d87e85d4982387b4b79d5269e9dbf92aa17da,0,0,0,1,0,text
+TradeBull Scalper/research/v228/retest228/BTCUSDm.forward.demo.set,68,648108f20ceb357cf2d56a6a3ef7152e95def16b4e6514293861bb6bb23477e1,0,0,0,1,0,text
+TradeBull Scalper/research/v228/retest228/BTCUSDm.forward.dry.set,68,eeaacb03d5c2d82df62e60c3769f3ee1cf439c47586b078af47e58488daa510a,0,0,0,1,0,text
+TradeBull Scalper/research/v228/retest228/classify.cjs,13,bbd216eb94780b4e8bb86c0bea6bfebf4eed1b475417d523a4e6cab78ac0f3fa,1,1,0,0,0,text
+TradeBull Scalper/research/v228/retest228/compare228.py,148,796d6111c3a598ea28bef95e5d8b37eafee1dbfc319334c961718cd727ab2e02,2,0,0,3,0,ok
+TradeBull Scalper/research/v228/retest228/markout.py,162,8bbad2ccbec0b54c46b83ba095ba772d97c57ea4d4217386c591bf5bca2c78a8,2,0,0,3,0,ok
+TradeBull Scalper/research/v228/retest228/phase1.test.cjs,225,8bae3966a6b8bda44e5cf04849aa17fc6b20ae1531923e97c08bf3a8065bd447,4,19,2,13,3,text
+TradeBull Scalper/research/v228/retest228/replay.py,127,0a774a0ba380c4235e2663cff23513e52264052bf37b6b1a25dab1d9edc7d59f,0,0,0,4,0,ok
+TradeBull Scalper/research/v228/retest228/report.py,18,c3d5fcfd374b8f230f3ede981f33e2741af51b13331444d50ce6e2e5f45ea350,0,0,0,0,0,ok
+TradeBull Scalper/research/v228/retest228/TradeBullScalper.mq5,1017,3dcd95bc3cf028c3070dbded53fae8f9828aa8238c750dff53f54d3ca5aab6f9,7,12,8,28,0,text
+TradeBull Scalper/research/v228/retest228/XAUUSDm.forward.demo.set,68,5b154fedb38980a8eb5f1946b9c62a707ef77eb4c41c98aca1322ba69a76e6f7,0,0,0,1,0,text
+TradeBull Scalper/research/v228/retest228/XAUUSDm.forward.dry.set,68,d35a166cd460e0acc8064c332e5d87e85d4982387b4b79d5269e9dbf92aa17da,0,0,0,1,0,text
+TradeBull Scalper/Stress222.mq5,145,d0b2caa56e4aa184a427eec40b1967f54539f7c10e0873f7af0c33ada0a317b0,0,0,0,16,14,text
+TradeBull Scalper/Stress224.mq5,204,f7cfd50f08cd5187507fce217931bf440227e8aa5494f4c037cba2268dccebda,0,0,0,16,18,text
+TradeBull Scalper/TBTests.mq5,52,624ad448aaf98b8fed9f4878b2af99b3af56265a10de194b753b04689d917adb,0,5,0,9,0,text
+TradeBull Scalper/TradeBullScalper.mq5,951,8a58464667ee32930756c9cf4ef09c1c5494d85030b048daf7e797d98e30251b,7,7,8,28,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-pre-audit-fix-20261212,468,431661b3e6ce08a5f7c79b081cbd2f5807edb14be4e344ea52e689601e9acf97,5,1,4,18,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-pre-fullupgrade,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage0,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage1-pre,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage1-pre2,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage1-pre3,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage1-pre4,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage1-pre5,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage12-pre-20261211,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage12-pre-20261211020455,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage12-pre-20261211020525,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage12-pre-20261211020633,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage12-pre-20261211020756,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage12-prewrite,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage2-approved-20261211021851,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage2-implementation-pre,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage2-implementation-pre-20261211-014112,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage2-pre,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage2-pre-20261211,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage2-pre-20261211-014041,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage2-pre-20261211-014832,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage2-pre-20261211-014917,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage2-pre-20261211020352,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage2-pre-20261211021237,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage2-pre-final,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage2-pre2,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage2-prewrite-20261211,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak-stage2-prewrite-final,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/TradeBullScalper.mq5.bak_v100,311,e006284c8ee19c3053f1f40a56764a1d1873f07ec7fa8d435d5d23021430d25c,7,2,1,4,0,text
+TradeBull Scalper/XAUUSD.demo.set,58,999a75dc5bc72650f5769086e2c946c2aa7a70e32d0d377c21dcde9d5aceebc6,0,0,0,1,0,text
+TradeBull Scalper/XAUUSD.set,58,b0d57743a599ceb273768e93bd7ca407ca047d651676f8d30f7fceecfe203195,0,0,0,1,0,text
+TradeBull Scalper/XAUUSDm.forward.demo.set,66,adfc31edf340ecb48bdcfb176814ace9ec08123795c11268570f3ac674da0c97,0,0,0,1,0,text
+TradeBull Scalper/XAUUSDm.forward.dry.set,66,f66b4bcce453a71df229aaead9f362c805e4f8e32430793c1094b22d81d34f1e,0,0,0,1,0,text
+tradebull_app/android/app/build.gradle.kts,44,c67680dd1dac6d329d8cf0d095ab95bbfe1b6eeae3b21c39559eca428784fa23,0,0,0,0,0,text
+tradebull_app/android/app/src/main/kotlin/com/example/tradebull_app/MainActivity.kt,5,dca5e21570cbe6cc71442724b8841f80a915596a4f56df4883b0fcbfb9b26788,0,0,0,0,0,text
+tradebull_app/android/build.gradle.kts,24,218f400e3fff31c9c986a2535dfb974560e1b4d33cc27b7c1fee96a2b7e44454,0,0,0,0,0,text
+tradebull_app/android/settings.gradle.kts,26,4d438e37bd80ccc48ded4892c9026994cabe8cfb9c20d2947a609248495c869b,0,0,0,0,0,text
+tradebull_app/ios/Runner/AppDelegate.swift,16,54a5e98d6c3e8a79413ad50607b83aac8ded8828bc913eda1fe86bb33a66cd5d,0,0,0,0,0,text
+tradebull_app/ios/Runner/Runner-Bridging-Header.h,1,efe657d8b27f7f8595a0d416bffb33fe7d93bd2869d81f7353b556c439d7a1a7,0,0,0,0,0,text
+tradebull_app/ios/Runner/SceneDelegate.swift,6,edce811c671ca0a6ccb14753e14e16deb0d89a0adf4f1b685e362d87d8f4c366,0,0,0,0,0,text
+tradebull_app/ios/RunnerTests/RunnerTests.swift,12,c0e04141287eb7f9c9f3d31cf5be8cb626a9ea71351206c9121578e8b8f480c3,0,0,0,0,0,text
+tradebull_app/lib/core/models/wallet_model.dart,57,d5b53a2ba9f2ab12a07d9a26e236d84df09b7428abf735af40e2311bcf784cab,0,0,0,0,0,text
+tradebull_app/lib/core/providers/theme_provider.dart,22,4557abd7b88f88b406b420dd5df9a5d53a3c6579edadcc7476884973ecc60fb8,0,0,0,0,0,text
+tradebull_app/lib/core/providers/wallet_list_provider.dart,114,6a5adb311539c3c1efb4a1483f0635aaeb1a389fd342c8bd9c8c2d52a086ed87,0,0,0,0,0,text
+tradebull_app/lib/core/services/claude_ai_service.dart,116,287b6de90d34e6027355f6581ccad4d3833812ffb307425c9af87738d276b8fa,0,0,0,1,0,text
+tradebull_app/lib/core/services/coinmarketcap_service.dart,104,f4ecf14d9b25d722759db8ccf5fcf43358e23f1aee6cb49e280036faaea085a4,0,0,0,0,3,text
+tradebull_app/lib/core/services/polymarket_clob_service.dart,201,c658c2fe5f869ebc8630a0ee503a172bfc4571d10d4f8c84c1cb9f83d29ab7e5,0,0,0,0,5,text
+tradebull_app/lib/core/services/polymarket_scanner_service.dart,137,e11aa5cd73d2a8fe3dd06b7280303c1c9f76cc7d7f808de1fda5d77527548640,0,0,0,0,2,text
+tradebull_app/lib/core/services/telegram_service.dart,118,b534add5c2a1a1251435d796f5937e0a42445bb11f4348b446a8828f27494a55,0,0,0,0,0,text
+tradebull_app/lib/core/services/wallet_chain_detector.dart,82,90ef9da31137e32229d9d697da2700b68a5df212e0686311f5e0cbfe77c0386b,0,0,0,0,0,text
+tradebull_app/lib/core/services/wallet_verifier_service.dart,119,6921c5f96b920e467d0856f3529129605b7fc997cb2aed6d039e6f34b1bb22ce,0,0,0,0,0,text
+tradebull_app/lib/core/theme/app_colors.dart,44,59380ae3fa869456fcdf61c29a92b3c5bd3dfe10f682ec7f8746ad1796da0a56,0,0,0,0,0,text
+tradebull_app/lib/core/theme/app_theme.dart,161,82e2fb9ece2415365d3a13ce5539d9f97709215cbfc05fac9f24fc4bfabd7a42,0,0,0,0,0,text
+tradebull_app/lib/core/widgets/animated_mesh_background.dart,114,16cbc42f1e5d0addcc9035fbccd09b876e5f6fdf56f58f3b4e4ec2e86dd6ac6c,0,0,0,0,0,text
+tradebull_app/lib/core/widgets/app_button.dart,60,fceade7d674cef76900d0291415d96d81a4a40ee566a15817bc4e5130ff5c224,0,0,0,0,0,text
+tradebull_app/lib/core/widgets/app_card.dart,68,f8fc7f336cb2b766ea0e624610bd95e327a96467f82bba6b938ee6d88ba1aae5,0,0,0,0,0,text
+tradebull_app/lib/core/widgets/glass_button.dart,59,3e95de4aabc3d15d7cd5d3cbc464f77cb1faf16c6db73cc7cdba78e503b44a3a,0,0,0,0,0,text
+tradebull_app/lib/core/widgets/glass_container.dart,53,86a4d6ceb86fa948ec90813ac4a3ec00d0a503b1bdd151e761e805a5a0431a33,0,0,0,0,0,text
+tradebull_app/lib/core/widgets/liquid_button.dart,158,eeaae69b67d020dcdcdbcd42a9b99777f6c88c65141c9f68147970e2db9d1935,0,0,0,0,0,text
+tradebull_app/lib/core/widgets/market_chart.dart,185,ebaff9651633a55ece3a3ccf86c24ac1e13445b2e58ef4c0225ad3e45a08a56e,0,0,0,0,2,text
+tradebull_app/lib/core/widgets/portfolio_chart.dart,131,4187cacbdae414e430494736c0b9a4d214a3739c3dde0bcd50c18b3cd4849c3d,0,0,0,0,0,text
+tradebull_app/lib/features/ai/ai_allocation_sheet.dart,195,3953ab1c924dcb52056f6bd986680bdd8ccf7a17fa51d93d99ad8f586badd5c3,0,0,0,6,0,text
+tradebull_app/lib/features/dashboard/dashboard_screen.dart,349,feae1723e7b8641ece9ee93c3873aae7df9e949d63fe68555fe201429d84c432,0,0,0,0,0,text
+tradebull_app/lib/features/debug/design_preview_screen.dart,187,2702c13b73e1fa6c9317dcb4fbf52a34e8a883e2ed754b0934e996293c161804,0,0,0,0,3,text
+tradebull_app/lib/features/deposit/deposit_screen.dart,267,d0da4b2e5869cb255e892e99e0dbc7a2cfe823addddd08cb5fc095a1a6851860,0,0,0,0,1,text
+tradebull_app/lib/features/markets/markets_screen.dart,274,12450a7f2a5027602aefc5da505e9e0d1e5781ec01d4dc65f5ffb1dbd83a8de4,0,0,0,0,0,text
+tradebull_app/lib/features/scanner/scanner_screen.dart,300,ac25fa5fb12dd41dd4eec7536a80a24f0b106a48140aa2247cd4cf04b1b9df23,0,0,0,0,3,text
+tradebull_app/lib/features/shell/app_shell.dart,268,3f2b5e8e0494fcc3e4318a862da1782e810c9df5087b646e28ad292a54351d7e,0,0,0,0,0,text
+tradebull_app/lib/features/shell/settings_screen.dart,287,9e4f72aa59c83a5ed8e4586405e42f3b9e021eb636195351a82239d8dba7e941,0,0,0,8,0,text
+tradebull_app/lib/features/wallet/wallet_explorer_sheet.dart,229,cd8ed9a762365be6d235ff9b3110851be5445c30a6385a9d735aa7b695ac654f,0,0,0,0,4,text
+tradebull_app/lib/features/wallet/wallet_screen.dart,511,1e97e22789a47a3c4f7a46479143aac0d7cc89ecbc2dd50089a7bca093b8d268,0,0,0,0,0,text
+tradebull_app/lib/liquid_glass_wrapper.dart,46,9390733ca44270f80411f065dda5797ba2b02c2d39881034db5429bdf8bb3441,0,0,0,0,0,text
+tradebull_app/lib/main.dart,38,dbb92be964c8111226624151ca5e6cd4b76e8d87056148b002e6383b786736fc,0,0,0,0,0,text
+tradebull_app/linux/CMakeLists.txt,128,228616e8ca6aebb05f6ea674d6ad51d72d7db90332422cbada65752450a87088,0,0,0,0,0,text
+tradebull_app/linux/flutter/CMakeLists.txt,88,4eb17836308c1cd53f6b2bb8edb3b7b30610bff3b1d9df7fecc9317f9109700c,0,0,1,0,0,text
+tradebull_app/linux/flutter/generated_plugin_registrant.cc,15,f14e1bcd3e334c1d9c1928e4ad6ea6e1b1cacef155dcefa0cc402da3835f3715,0,0,0,0,0,text
+tradebull_app/linux/flutter/generated_plugin_registrant.h,15,3e4cf762b2bb67328e807ada539ead7bfc68cf7203d15f54267c519c94735099,0,0,0,0,0,text
+tradebull_app/linux/flutter/generated_plugins.cmake,24,7ff43befa806e85beebed3fc638e09b9e7bb7858dedc3372d14de36cbdcf9f07,0,0,0,0,0,text
+tradebull_app/linux/runner/CMakeLists.txt,26,81ecf2604c50f480c23d460b2ddf653ecd39df29cc5b2fe4913f1a59f008a5a7,0,0,0,0,0,text
+tradebull_app/linux/runner/main.cc,6,905b4dfa4eab584c1eb6244899b7d5ef56d0bceaf3bffb5ea335ed7e0ba3c549,0,0,0,0,0,text
+tradebull_app/linux/runner/my_application.cc,148,f468281c3585f9e3dfd8f32d66d7dbed02ac81cdafedd11ca4a366ebf9f933e8,0,0,0,0,0,text
+tradebull_app/linux/runner/my_application.h,21,880393cb82d7feaaa95d9acd6c2317749afae0e17ea5f5ee44b456bc081b5987,0,0,0,0,0,text
+tradebull_app/macos/Flutter/GeneratedPluginRegistrant.swift,14,bf9ef16c99ade691abf5b55f8c22565fd54cab595607ef34a816e287d6980252,0,0,0,0,0,text
+tradebull_app/macos/Runner/AppDelegate.swift,13,5b9cbdcb563ad8578a99b7c283958490e4af537322e9092fe1efbb3c29ab3e1b,0,0,0,0,0,text
+tradebull_app/macos/Runner/MainFlutterWindow.swift,15,8178ad756f958f986f794a8bb06e321a6630ceaaf8f235b3b4ae3936e415dc7c,0,0,0,0,0,text
+tradebull_app/macos/RunnerTests/RunnerTests.swift,12,8a0ff977c64ceac0750fffa48087988b7b4125d1b1c49019221e7fffb574423e,0,0,0,0,0,text
+tradebull_app/test/widget_test.dart,30,794a804d3d98e34e10c0d8c8101fa75c939e1e66fa7864ea30cab5b3b8592b74,0,0,0,0,0,text
+tradebull_app/web/index.html,46,4861e1a53ffcf23bce2300687f25aa80c8e00d231aa15736cb4fb3d5bff83947,0,0,0,0,0,text
+tradebull_app/windows/CMakeLists.txt,108,f8a8fc493cf632a15cb356d04a15bbe09a7d42ffa05d4d1c8afc9e83b04d1a6c,0,0,0,0,0,text
+tradebull_app/windows/flutter/CMakeLists.txt,109,bd05e3268b2f246bcbafdb778165fe67a7bafdba04eb73599502563a67b8ae7e,0,0,1,0,0,text
+tradebull_app/windows/flutter/generated_plugin_registrant.cc,14,9f2a26b4db3c04b90e4a23db43a8b278955fcc1c3db1c6864ec3ecf262591810,0,0,0,0,0,text
+tradebull_app/windows/flutter/generated_plugin_registrant.h,15,bac28d0d2535578bf27db13b937aa03e7790f98619a322914624c1c4e7cdcc6b,0,0,0,0,0,text
+tradebull_app/windows/flutter/generated_plugins.cmake,24,778489429d58163d9530b36b12898a6dddef6196d057075c7a6e592ee44eb720,0,0,0,0,0,text
+tradebull_app/windows/runner/CMakeLists.txt,40,d765fdd05f63ad099e585a2cced0cbff13ec3229b7de68c8681b2107db850089,0,0,0,0,0,text
+tradebull_app/windows/runner/flutter_window.cpp,71,d615eedc06ae37321e59c2c00c7687d1887dcd97904eb7225fafd8dcb5b83da6,0,0,0,0,0,text
+tradebull_app/windows/runner/flutter_window.h,33,0252b804f5da380c7709cbe1daff2b8d18daf6c49d7e6dd43e5af3c99c19f56c,0,0,0,0,0,text
+tradebull_app/windows/runner/main.cpp,43,bb3973ecf4d230c5cfdb796771dc0b8ba30e56a7d549c94370c93a5931927ff5,0,0,0,0,0,text
+tradebull_app/windows/runner/resource.h,16,d0e8bf7835468b4b6b1f8f0747f2e8f25c19841f2df2ac60aaa584ddae3aa7c6,0,0,0,0,0,text
+tradebull_app/windows/runner/utils.cpp,65,fbb18524c22593d0ce7869b0733e237be38e668fe045e3023bcf2d0b31784fa3,0,0,0,0,0,text
+tradebull_app/windows/runner/utils.h,19,832e246b6758253f89016fb0374b30791242e97ad950d27fc678b3d9feacfdc4,0,0,0,0,0,text
+tradebull_app/windows/runner/win32_window.cpp,288,4e4f4dcf8e86ea6e097562cb3476039e693449bd8045367538afee579c017511,0,0,0,0,0,text
+tradebull_app/windows/runner/win32_window.h,102,d154cf89ba85f820631a9b5bedacbe64fc5815e428fe6bc5da579ce649f69841,0,0,0,0,0,text
+tradebull_bot/ai_engine.py,328,9b61bbfce0e6eab780ec6c2efb6594753873c16a8b6240acb35bc8773c881f1a,0,0,0,1,0,ok
+tradebull_bot/balance.py,177,6337a7a5693b1295dadfdb721f9bba70f221cfa576c30034a22b2da92d65df1c,0,0,0,0,0,ok
+tradebull_bot/bayesian_tracker.py,107,e4492168acb502bfe8876b7aacf63f5d2432e40315a6a1df39a3cf7fedbc3900,0,0,0,1,1,ok
+tradebull_bot/bot_service.py,202,592b75981de0ac52ed8cbf11f66339d71fadd0c0267a1bf49c9fbab57234ba99,0,0,0,0,3,ok
+tradebull_bot/calibrate.py,114,a445b7fdeacd8f5ea1ef9aa4dd6714355abd44f44b5705fe702d7289d12179f7,0,0,0,0,0,ok
+tradebull_bot/canary_runner.py,512,c385c728085139c4d699ec7ba14d2ccc6d858a6d4b4c89af14617be4e73c9b99,0,3,0,3,3,ok
+tradebull_bot/clob_v2_client.py,321,c07be363fbdd72fae2e07ee2ba59e50e8c3f36e5428a08c45b3fe7fd7e1cd9f0,0,0,0,0,0,ok
+tradebull_bot/config.py,355,759e94ff6ef49b0d1e465d418efacc94a510f79992ef00f3b78353ddb0e50ceb,0,0,0,7,2,ok
+tradebull_bot/dashboard/app.js,488,99bd0174c19ab68968768b88cdde9f7a0f86f10bed4d3cf7bce1135f3b0ea0ba,0,0,0,0,0,text
+tradebull_bot/dashboard/app_runtime.js,652,bc476b87eb7fd9d6b87cc3439c7e8bf9987f6fb64805c714ce430b92644081a0,0,0,0,0,0,text
+tradebull_bot/dashboard/index.html,338,93244a20c666fb5cb7e0115f3b0c7ac0150bd7639b76e40b4e031e44e2828d7d,0,0,0,1,1,text
+tradebull_bot/dashboard/server.js,149,d84d59bab8d73f50dd3e3ec747b723a7f420bb19b5a7baabf220120d977ba929,0,0,0,0,0,text
+tradebull_bot/dashboard/shadow_charts.js,407,6474db9012b9e97d7d5bc2a926f97a90c8c7e0af4485901a9e039ebe73b8776d,0,0,0,5,1,text
+tradebull_bot/dashboard/start_dashboard.ps1,9,1dda26f23af2283348e3879d7d26c5d6470ed7446a80a96ad49cea30335aa31a,0,0,0,0,0,text
+tradebull_bot/dashboard/styles.css,519,02da9f0df86b59fd9ab5dc7f236fc77e1546573ae47b77aa0e3ef127e08f8528,0,0,0,0,0,text
+tradebull_bot/dashboard_server.py,178,5604c19fcc9797f7e46b985901f657d5c15e0640d0c1b0203375933474ca592d,0,0,0,0,0,ok
+tradebull_bot/data_engine.py,296,39705d6bb4fdeae125d5c86b3202c55c1466632fa5a37cc41095b54feee0265d,0,0,0,10,14,ok
+tradebull_bot/dead_man_switch.py,259,c5881ad0ec3318290bba182a17952d5e1e00538ad899d7f64efea59b75328fb6,0,0,0,0,0,ok
+tradebull_bot/debug_deps.py,64,14b3941ef3e40cdc64a237057a329337a279e858acaccce017f74dda3123da59,0,0,0,0,1,ok
+tradebull_bot/demo_runner.py,306,30c2e2e219e3b5aa2afbc942a8b6eeb88f1efa4b84e7830a184cd4ad13adc298,0,0,0,1,5,ok
+tradebull_bot/derive_poly_keys.py,183,05a5bf9184a80ea999443325711c93d1e468761c983fdaa947590ba075198397,0,0,0,0,0,ok
+tradebull_bot/execution_gateway.py,783,68a7134bdcb36645d80fc1f910ee9474704bc4cfeea7d7ebdf10b303335ea1a1,0,0,0,0,0,ok
+tradebull_bot/fill_calibration.py,330,273a31fe090b4b064304c29b5f8022819b30d3277a2fee1e6f8528bb7b0e42d8,0,0,0,0,2,ok
+tradebull_bot/fill_simulator.py,511,d54639042532d3510f79f673de389c6716d500fe873d528ad6e4cb8ac3f96b0f,0,0,0,0,20,ok
+tradebull_bot/gate_tuner.py,224,cbd9a6c8abd42bae343f1ff3d01309a499bcee20f0b9e3482ea00f820c605a97,0,0,0,5,0,ok
+tradebull_bot/inventory_manager.py,808,91d867f5fe1fa8834c54675a0accac5f4a4c0bc183a33dcb519b22cfc788fb55,0,0,0,4,0,ok
+tradebull_bot/local_order_book.py,283,1e852d379387eb31b5462475a04b2dba0001b5d7b910cd20d24bc3cd67fcfb58,0,0,0,0,0,ok
+tradebull_bot/main.py,80,b81d5b49a8f6082127684e7c8c1d37d06280a39a8ed10d8cfe4245917ed9c457,0,2,0,1,0,ok
+tradebull_bot/market_analyzer.py,681,e3c4c57041ff22fbbdd208ed2fd44d76e3ca23c2c8206ad0a3cb6b318ad49e39,0,0,0,16,3,ok
+tradebull_bot/market_scanner.py,315,bc3c407dcdfe4bfcf1439c17da78a6057b17c8ae6d1b80d0b42cc35777d3c283,0,0,0,0,0,ok
+tradebull_bot/market_ws.py,424,2826cc2636f8831643bf437cce793a6e332ba1e503986bd9318c95e8f982450b,0,0,0,0,0,ok
+tradebull_bot/metrics.py,145,6f1ef29e02cd2641dc25f9d79866081c7a28c631e396f97bbda11a0a9c587a79,0,0,0,5,0,ok
+tradebull_bot/odds_bridge.py,307,c55c96b4a99db3e7b6692e86fbfe4228262db3c566eb69389bbfa14c50e5cb6d,0,0,0,0,0,ok
+tradebull_bot/orderbook.py,211,bd34fee8c91068a2a7c9cbed5f6330f5a24e92ee03bed1b1e62966fa995c1ac3,0,0,0,0,0,ok
+tradebull_bot/position_manager.py,289,f645482ca975251a2f1f81c86e0c3b2b49b5fb9d9eee07fe657c75befdc1a563,0,0,0,0,0,ok
+tradebull_bot/quant_brain.py,338,0ca1beb24eb5ebf6a03692a56b85dd4d2405c0588de6fa6925d1b75ed8b18c33,0,0,0,22,0,ok
+tradebull_bot/quant_engine.py,771,c92b1af6e73acd8edc7823dba25dbc51fdf0aa4d8f1fce8120e6e21664650ce3,0,6,0,19,0,ok
+tradebull_bot/quote_engine.py,463,d7d0be02c7cef0ea0c882cd504d02eec57fd6c3596085c280ba45dde0b223f0f,0,0,0,3,1,ok
+tradebull_bot/resolution_feed.py,293,45f69ce51197aa7e25330d3d3ee1154d8aa805f11c45c446b18188b482be1f16,0,0,0,0,0,ok
+tradebull_bot/rpc_fallback.py,144,2d3055903293394c59b9bcfc8591c19a1842c8dda35fd350a16f814ce8ee014c,0,0,0,0,0,ok
+tradebull_bot/run_demo.py,41,2fe5d0933643d3e4337a5d03b069f9fa9a62ddc8e3f13c8442f5b0ffcd0a084d,0,0,0,0,0,ok
+tradebull_bot/run_paper_quant.bat,46,1717cb5e360d21af0d17d08e2e552fe34e2827436192203afff82e58f8a2f8eb,0,0,0,0,0,text
+tradebull_bot/run_shadow_mm.py,131,a4c8a9b5c74da8a736e6b4d413d72ea4239d5d7ceea69bde9d8630661eec1ade,0,0,0,0,3,ok
+tradebull_bot/score_accuracy.py,20,ce3b774674b15b46f0b468c83de4d1b0742c341af6e7230f9a109627796fc0d3,0,0,0,0,0,ok
+tradebull_bot/seed_shadow_demo.py,139,3892572850764d1044bcd4212d10c80ba89c002e2728de02dfebb0cc9d0ba9c7,0,0,0,0,1,ok
+tradebull_bot/shadow_api.py,398,26796b9cd92a86f0c788cc6ffcb287b2fd8469bdd88da577a8908a55e8efd01f,0,0,0,7,11,ok
+tradebull_bot/shadow_gates.py,230,535f422d44e41ef45eae86086509fb388c79f4ccd6a95a4c878b1e7ab03ea178,0,0,0,4,0,ok
+tradebull_bot/shadow_mm_daemon.py,622,5683034cbb85cb69b00fdb6f4e132befd5a773afcb7398d8d444af07aea58fea,0,3,0,0,13,ok
+tradebull_bot/shadow_store.py,770,bff3d249f91c18bb85ee741b477861c0ae3cfc141c770d888aad3e7462ba43d0,0,0,0,4,1,ok
+tradebull_bot/sqlite_store.py,224,d604c2465773a3aa84645daed63727ea896b7e4c0cbbe6089307f22ff3d24a97,0,1,0,0,0,ok
+tradebull_bot/telegram_alerter.py,23,182d3b5c69c4aef73438c363e5ca09c1f392abe1c0cbc2c9b9d1b8a7684ee47c,0,0,0,0,0,ok
+tradebull_bot/test_wallet.py,19,25361ac0da4a7011120d3c663d887e743a0957a660e12bd6042593acbfcd790f,0,0,0,0,0,ok
+tradebull_bot/tests/test_clob_v2_client.py,64,4d6c93f63eb62c4ae511e9481c420a2f633d46b596cca04614e9848c292461b8,0,0,0,0,18,ok
+tradebull_bot/tests/test_execution_guards.py,61,6966641f9b02368beb01123c308b043715b60f0bcd58caa02c061315a14a20bc,0,0,0,2,0,ok
+tradebull_bot/tests/test_local_order_book.py,59,99e170c47512d37de266bf6bdb9bd7d6649075b1873df0c1f0b947fb2e10c966,0,0,0,0,0,ok
+tradebull_bot/tests/test_overfitting_guards.py,138,cb80a1c89265f7925d73c1cc2bef4f2a397470254a12c79e2ef46dc61db32439,0,0,0,2,9,ok
+tradebull_bot/tests/test_phase_e.py,201,51c2ed2db26dbb389222c52362e1516ef670e2a0968d860e0cd14b87aa7fbafb,0,0,0,0,5,ok
+tradebull_bot/tests/test_phase_f.py,213,66764f70464967db8c77f1171e20135d152e15f323e03933791ae98873f2eb0a,0,0,0,0,4,ok
+tradebull_bot/tests/test_phase_g.py,232,0a0719057604c8fcd575b64f6e0e542ed55055aba92f64eef70f4ce483b34633,0,0,0,0,1,ok
+tradebull_bot/tests/test_phase_h.py,75,2f3e44b40889cc6de7c06c28ce3f81bd3ba592981c0f19e8530c3294d621c3a8,0,0,0,2,1,ok
+tradebull_bot/tests/test_phase_i.py,206,c5dc4f11999050b29991a6c7f5318672a061bef10514ea6eefd97f4b28b35d18,0,0,0,1,3,ok
+tradebull_bot/tests/test_phase_j.py,158,74536a89f2d4be431c0a3a5180e09ac4ce0ace193d2cf750a50f4daa93d124a2,0,0,0,0,9,ok
+tradebull_bot/tests/test_phase_k.py,120,fe684763a8ef53ffd8c044c5a151cd5e4aeb6e8df66566ff69a82d8308f1afbf,0,0,0,1,0,ok
+tradebull_bot/tests/test_shadow_store.py,122,db25bf7b9fe5ac90daceaee02465540a580cf34924a16fee75005f279db64287,0,0,0,3,0,ok
+tradebull_bot/timezone_scanner.py,170,cde2a92cdd0bf9163fa1ca2d08a4c491720215a8b2f22a470badd39a69cf6b5e,0,0,0,0,0,ok
+tradebull_bot/trade_executor.py,344,afbe9fc93daf5c5cae4dfa35588243d0b87d7d2d26787bd9b81f63218e6eab3e,0,0,0,8,0,ok
+tradebull_bot/trade_utils.py,151,79d268b4abbbbaaedcd5706865f91a2b910083214a51449676c60c5117d28fde,0,0,0,14,0,ok
+tradebull_bot/verify_bot.py,118,7e0603947f1b8f2b415a84bba01ed9888d95d7c4b8e62b975c05abc02a813952,0,0,0,3,0,ok
+tradebull_bot/wallet_scanner.py,35,f6f08db2ad3f979285bea9fc5170d45fbf5c170371b0c7248581d63233860f03,0,0,0,0,0,ok

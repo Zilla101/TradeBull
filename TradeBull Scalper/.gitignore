@@ -1,1 +1,7 @@
 research/repos/
+*.ex5
+*.log
+*.npz
+*.npy
+*.zip
+__pycache__/

@@ -1,0 +1,5 @@
+lab/** -text
+research/** -text
+evidence/** -text
+*.mq5 -text
+*.set -text

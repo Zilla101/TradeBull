@@ -1,0 +1,10 @@
+{
+  "tag": "aug2",
+  "symbol": "BTCUSDm",
+  "first": 1786924800,
+  "stop": 1787529600,
+  "granularity": 900,
+  "ticks": 1101245,
+  "minutes": 10080,
+  "records": 2392
+}

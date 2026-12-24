@@ -1,0 +1,5 @@
+version,start,symbol,setup,tick,side,gate,mode,exit,pnl,reason,mfe,mae,spread,entry,sl,tp,trail
+233,1755043320114,BTCUSDm,breakout,2710100,-1,cost,normal,1755043320114,,blocked,,,0.2159999999999127,,,,
+233,1755236220142,BTCUSDm,breakout,3616277,1,cost,normal,1755236220142,,blocked,,,0.2160000000000582,,,,
+233,1755291660054,BTCUSDm,breakout,3885808,1,cost,normal,1755291660054,,blocked,,,0.2159999999999127,,,,
+233,1756112700070,BTCUSDm,breakout,7434886,-1,cost,normal,1756112700070,,blocked,,,0.2159999999999127,,,,

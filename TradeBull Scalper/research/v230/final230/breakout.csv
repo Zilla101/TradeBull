@@ -1,0 +1,13 @@
+tag,experiment,trades,wins,winPct,net,mean,closedDD,PF,activeDays,positiveDays,exBest,unresolved
+prior10,original,130,50,38.46,-4.34,-0.0334,17.14,0.928,22,8,-9.49,0
+prior10,requireBreakOrRoom,115,44,38.26,-3.01,-0.0262,17.19,0.943,22,9,-7.27,0
+prior10,onlyBreak,0,0,,0.0,,0.0,,0,0,0.0,0
+prior11,original,144,53,36.81,-9.06,-0.0629,16.13,0.867,21,6,-12.65,0
+prior11,requireBreakOrRoom,129,50,38.76,-1.07,-0.0083,10.24,0.981,21,10,-5.84,0
+prior11,onlyBreak,0,0,,0.0,,0.0,,0,0,0.0,0
+prior12,original,57,11,19.3,-22.61,-0.3967,22.97,0.329,15,2,-23.31,0
+prior12,requireBreakOrRoom,53,9,16.98,-24.2,-0.4566,24.56,0.264,15,1,-24.9,0
+prior12,onlyBreak,0,0,,0.0,,0.0,,0,0,0.0,0
+pooled,original,331,114,34.44,-36.01,-0.1088,42.94,0.777,58,16,-41.16,0
+pooled,requireBreakOrRoom,297,103,34.68,-28.28,-0.0952,36.11,0.802,58,20,-33.05,0
+pooled,onlyBreak,0,0,,0.0,,0.0,,0,0,0.0,0
