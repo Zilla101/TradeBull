@@ -1,6 +1,6 @@
 # TradeBull
 
-**MT5 scalper** | [Start with the v2.36 handover](HANDOVER.md) | [Freebuff prompt](FREEBUFF.md)
+**MT5 scalper** | [Start with the v2.37 handover](HANDOVER.md) | [Antigravity prompt](ANTIGRAVITY.md)
 
 **Bullish crypto trading, ASAP.** Spot momentum, enter fast, ride the surge on Polymarket.
 
