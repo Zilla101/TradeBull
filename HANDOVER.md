@@ -15,7 +15,9 @@ python -m pip install numpy pandas
 python "TradeBull Scalper/lab/final236/verify236.py"
 ```
 
-Expected final message: `Offline v2.36 verification passed. No orders.` This checks v2.36 (observer hash, model coefficients, exit/risk cases, replays, ledger regeneration). It does not run v2.37, MT5 or raw ticks. The v2.37 runner needs the sibling `lab/hold230` quote cache, which is not in Git.
+Expected final message: `Offline v2.36 verification passed. No orders.` This checks v2.36 (observer hash, model coefficients, exit/risk cases, replay HTML if present, ledger regeneration). It does not run v2.37, MT5 or raw ticks.
+
+The check needs the sibling `lab/hold230` quote cache for the fresh tags (`.npz` files, 2.6 GB, excluded from Git). The local handover working copy includes it. On a fresh clone without that cache, the check stops at the fresh cache step; ask Darell for the cache, or rebuild it with `python final236/fetch236.py` and the converters in `final236/README.md`. The v2.37 runner also needs that cache for the 2024 reserves.
 
 ## Where the work stands | v2.37 old-data run is partial
 
